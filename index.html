@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#FFFDF6">
-<title>BeatViz — Make them stop scrolling</title>
-<meta name="description" content="BeatViz is the visual studio for independent artists: turn a track into a lyric video, visualizer, Reel or Short in minutes.">
+<title>BeatViz — Your music, one release studio</title>
+<meta name="description" content="BeatViz Release Studio: music videos, custom artwork, timed lyrics, promotional copy and private cloud projects for independent artists.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -268,6 +268,7 @@
     .final .wrap{padding:44px 22px;}
     .footer-inner{flex-direction:column; text-align:center;}
   }
+.release-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.release-grid article{background:var(--paper);border:2px solid var(--ink);padding:24px;border-radius:6px}.release-grid b{font-size:20px;letter-spacing:-.035em}.release-grid p{margin-top:10px;line-height:1.6;color:var(--ink-soft)}@media(max-width:600px){.release-grid{grid-template-columns:1fr}.release-grid article{padding:19px}}
 </style>
 </head>
 <body>
@@ -277,10 +278,11 @@
     <a class="brand" href="#top">BeatViz<span class="dot">.</span></a>
     <nav class="nav-links">
       <a href="#features">Features</a>
+      <a href="#release-studio">Release Studio</a>
       <a href="#workflow">How it works</a>
       <a href="#pricing">Pricing</a>
     </nav>
-    <a class="btn btn-primary btn-small" href="/app.html">Try it free</a>
+    <a class="btn btn-primary btn-small" href="/studio.html">Try it free</a>
   </div>
 </header>
 
@@ -290,21 +292,21 @@
     <div class="wrap hero-grid">
       <div>
         <h1 class="headline display">
-          <span class="line">Make them</span>
-          <span class="line">stop scrolling.</span>
+          <span class="line">One song.</span>
+          <span class="line">Every release asset.</span>
         </h1>
-        <p class="subcopy">Upload the track. Drop in your cover art, lyrics or clips. Fifteen minutes later you've got a lyric video, visualizer or Reel that looks like you actually tried — not a title card over a static image.</p>
+        <p class="subcopy">Turn your track into a lyric video or visualizer. Design your release artwork, draft promotional captions, and save it all in one private creator workspace.</p>
         <div class="cta-row">
-          <span class="pulse-wrap"><a class="btn btn-primary" href="/app.html">Make your first video — free</a></span>
+          <span class="pulse-wrap"><a class="btn btn-primary" href="/studio.html">Make your first video — free</a></span>
           <a class="btn btn-secondary" href="#workflow">See how it works</a>
         </div>
-        <p class="price-line">Then just <b>₹199 for 30 days</b> for unlimited videos. No card required to try it.</p>
+        <p class="price-line">Then just <b>₹199 for 30 days</b> for Creator tools and video exports. No card required for the 7-day trial.</p>
       </div>
 
       <div class="hero-visual">
         <div class="block-color" aria-hidden="true"></div>
         <div class="sticker" id="sticker">
-          <span class="tag">Made in 15 min</span>
+          <span class="tag">Your Release Studio</span>
           <div class="sticker-top">
             <span>NOW EDITING</span>
             <div class="reels"><div class="reel"></div><div class="reel"></div></div>
@@ -338,9 +340,9 @@
 
   <div class="stats">
     <div class="wrap stats-grid">
-      <div class="stat"><b>48,000+</b><span>videos exported by artists like you</span></div>
-      <div class="stat"><b>3,100</b><span>independent artists creating monthly</span></div>
-      <div class="stat"><b>15 min</b><span>average time from upload to export</span></div>
+      <div class="stat"><b>3</b><span>video aspect ratios</span></div>
+      <div class="stat"><b>4</b><span>artwork output formats</span></div>
+      <div class="stat"><b>8</b><span>video starting styles</span></div>
     </div>
   </div>
 
@@ -383,6 +385,18 @@
     </div>
   </section>
 
+  <section id="release-studio" style="background:var(--paper-deep)">
+    <div class="wrap">
+      <div class="section-head"><h2 class="display">One workspace for your next song.</h2><p>Build the assets you need before and after your release — without leaving your creative workflow.</p></div>
+      <div class="release-grid">
+        <article><b>Artwork maker</b><p>Download custom YouTube thumbnails, square covers, portrait posters and story art as PNG files.</p></article>
+        <article><b>Marketing kit</b><p>Draft editable YouTube titles, descriptions, hashtags and Hindi, Punjabi or English social captions. Plan short promotional clips.</p></article>
+        <article><b>Timed lyrics</b><p>Bring your own LRC or SRT timestamps into the editor and export your edited subtitle files.</p></article>
+        <article><b>Brand and release kits</b><p>Save reusable artist colors and identity, artwork, release details and a launch checklist in your private cloud workspace.</p></article>
+      </div>
+      <div class="cta-row" style="margin-top:25px"><a class="btn btn-primary" href="/studio.html">Open Release Studio →</a></div>
+    </div>
+  </section>
   <section class="workflow" id="workflow">
     <div class="wrap">
       <div class="section-head">
@@ -390,10 +404,10 @@
         <p>The first pass is fast on purpose. The timeline is there when you want to get particular about a single cut.</p>
       </div>
       <ul class="workflow-list">
-        <li><div class="counter">01</div><div><h3>Start with your sound</h3><p>Upload the track, then bring in cover art, lyrics, photos or clips you want in the frame.</p></div></li>
+        <li><div class="counter">01</div><div><h3>Start with your sound</h3><p>Choose a starting template, upload your track, then bring in cover art, lyrics, photos or clips.</p></div></li>
         <li><div class="counter">02</div><div><h3>Choose your visual direction</h3><p>Pick motion, color and effects that match the energy of the song — moody, bright, chaotic, calm.</p></div></li>
         <li><div class="counter">03</div><div><h3>Fine-tune what matters</h3><p>Drop into the timeline to move, trim and resize any layer, right down to a single lyric line.</p></div></li>
-        <li><div class="counter">04</div><div><h3>Export for where people watch</h3><p>Get versions ready for YouTube, Reels, Shorts and posts — no re-editing between formats.</p></div></li>
+        <li><div class="counter">04</div><div><h3>Export for where people watch</h3><p>Reframe for YouTube, Reels, Shorts and posts, and review the layout for each format.</p></div></li>
       </ul>
     </div>
   </section>
@@ -409,17 +423,18 @@
           <h3>BeatViz Creator</h3>
           <p>Everything you need to turn a track into a video worth sharing.</p>
           <ul class="benefits">
-            <li>Unlimited standard-HD video creation</li>
+            <li>Standard-HD creation and supported higher-quality exports</li>
             <li>Lyric videos, visualizers, Reels and Shorts</li>
-            <li>Full timeline editing, saved projects</li>
-            <li>Upload audio, lyrics, art and branding</li>
-            <li>Cancel anytime, no lock-in</li>
+            <li>Full timeline editing, private cloud projects</li>
+            <li>Artwork maker, timed lyrics and reusable brand kit</li>
+            <li>Release checklist and editable promotional copy</li>
+            <li>One-time 30-day pass · no automatic renewal</li>
           </ul>
-          <a class="btn btn-primary" href="/app.html">Start creating — ₹199 for 30 days</a>
+          <a class="btn btn-primary" href="/studio.html">Start creating — ₹199 for 30 days</a>
         </div>
         <div class="ticket-stub">
           <div class="ticket-price">₹199<small>for 30 days</small></div>
-          <p class="ticket-foot">Standard-HD exports are 720p. Fair-use policy applies.</p>
+          <p class="ticket-foot">Browser-based editing and rendering. MP4 where supported; private cloud storage limits apply.</p>
         </div>
       </div>
     </div>
@@ -429,7 +444,7 @@
     <div class="wrap">
       <h2 class="display">Your next release deserves to be watched, not just heard.</h2>
       <p>Take the track you're proud of and turn it into the video people stop scrolling for.</p>
-      <a class="btn btn-primary" href="/app.html">Make your first video — free</a>
+      <a class="btn btn-primary" href="/studio.html">Make your first video — free</a>
     </div>
   </section>
 </main>

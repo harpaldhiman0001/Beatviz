@@ -118,7 +118,7 @@ async function finishLogin() {
   try {
     const {data,error}=await supabaseClient.auth.getSession();
     if(error) throw error;
-    if(data.session) {BeatViz.clearLegacySession();location.replace('app.html');}
+    if(data.session) {BeatViz.clearLegacySession();location.replace('studio.html');}
     else if(new URLSearchParams(location.search).has('google')) showMsg('loginErr','Google sign-in did not complete. Please try again.');
   } catch(error) {showMsg('loginErr',error.message);}
 }
@@ -133,7 +133,7 @@ async function doLogin() {
       if(error.code==='email_not_confirmed'){showVerificationNotice(email);return;}
       throw error;
     }
-    BeatViz.clearLegacySession();location.replace('app.html');
+    BeatViz.clearLegacySession();location.replace('studio.html');
   } catch(error) {showMsg('loginErr',error.message || 'Unable to log in.');}
   finally {setLD('loginBtn',false);}
 }
@@ -149,7 +149,7 @@ async function doSignup() {
   try {
     const {data,error}=await supabaseClient.auth.signUp({email,password,options:{data:{name,marketing_opt_in:document.getElementById('marketingOptIn').checked},emailRedirectTo:BeatViz.page('verify.html')}});
     if(error) throw error;
-    if(data.session){BeatViz.clearLegacySession();location.replace('app.html');return;}
+    if(data.session){BeatViz.clearLegacySession();location.replace('studio.html');return;}
     showVerificationNotice(email);
   } catch(error) {showMsg('signupErr',error.message || 'Unable to create account.');}
   finally {setLD('signupBtn',false);}

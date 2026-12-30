@@ -41,49 +41,33 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:1
         <div class="field"><label for="lEmail">Email Address</label><input type="email" id="lEmail" placeholder="you@example.com" autocomplete="email" required></div>
         <div class="field has-toggle"><label for="lPass">Password</label><input type="password" id="lPass" placeholder="Your password" autocomplete="current-password" required onkeydown="if(event.key==='Enter')doLogin()"><button class="toggle-eye" type="button" onclick="togglePwd('lPass',this)" aria-label="Show or hide password">👁</button></div>
         <button class="sub-btn" id="loginBtn" type="button" onclick="doLogin()"><span class="bt">Log In with Email</span><span class="sp"></span></button>
-        <div class="row-links"><a onclick="switchTab('signup')">No account? Sign up</a><a href="reset.html">Forgot password?</a></div>
+        <div class="row-links"><a onclick="switchTab('signup')">Sign up</a><a href="reset.html">Forgot password?</a></div><p style="font-size:12px;color:var(--text-3);line-height:1.6;margin-top:12px">Returning BeatViz member? Create your new login once using the same email address and verify it to restore your previous plan and saved projects.</p>
       </section>
 
       <section id="formSignup" style="display:none">
-        <div class="trial-badge">✨ 7-day free trial · No credit card needed</div>
+        <div class="trial-badge">New members: 7-day free trial · No credit card needed</div>
         <div class="gmsg err" id="signupErr" role="alert"></div><div class="gmsg ok" id="signupOk" role="status"></div>
         <button class="google-login-btn" id="googleSignupBtn" type="button" onclick="signInWithGoogle('signup')"><span class="google-g">G</span>Sign up with Google</button>
         <div class="oauth-divider">or sign up with email</div>
         <div class="field"><label for="sName">Full Name</label><input type="text" id="sName" placeholder="Your name" autocomplete="name" required></div>
         <div class="field"><label for="sEmail">Email Address</label><input type="email" id="sEmail" placeholder="you@example.com" autocomplete="email" required></div>
-        <div class="field has-toggle"><label for="sPass">Password</label><input type="password" id="sPass" placeholder="Min 6 characters" autocomplete="new-password" required oninput="checkStrength(this.value)"><button class="toggle-eye" type="button" onclick="togglePwd('sPass',this)" aria-label="Show or hide password">👁</button><div style="height:3px;background:var(--border-2);border-radius:2px;margin-top:6px;overflow:hidden"><div id="pwdBar" style="height:100%;width:0;border-radius:2px;transition:width .3s,background .3s"></div></div><div class="err-msg" id="sPassErr">Password must be at least 6 characters</div></div>
+        <div class="field has-toggle"><label for="sPass">Password</label><input type="password" id="sPass" placeholder="Min 8 characters" autocomplete="new-password" required oninput="checkStrength(this.value)"><button class="toggle-eye" type="button" onclick="togglePwd('sPass',this)" aria-label="Show or hide password">👁</button><div style="height:3px;background:var(--border-2);border-radius:2px;margin-top:6px;overflow:hidden"><div id="pwdBar" style="height:100%;width:0;border-radius:2px;transition:width .3s,background .3s"></div></div><div class="err-msg" id="sPassErr">Password must be at least 8 characters</div></div>
         <div class="field has-toggle"><label for="sPass2">Confirm Password</label><input type="password" id="sPass2" placeholder="Repeat password" autocomplete="new-password" required onkeydown="if(event.key==='Enter')doSignup()"><button class="toggle-eye" type="button" onclick="togglePwd('sPass2',this)" aria-label="Show or hide password">👁</button><div class="err-msg" id="sPass2Err">Passwords do not match</div></div>
-        <button class="sub-btn" id="signupBtn" type="button" onclick="doSignup()"><span class="bt">Create Free Account</span><span class="sp"></span></button>
+        <label style="display:flex;gap:8px;align-items:center;color:var(--text-3);font-size:12px;margin:12px 0"><input type="checkbox" id="marketingOptIn"> Email me BeatViz offers and updates (optional)</label><button class="sub-btn" id="signupBtn" type="button" onclick="doSignup()"><span class="bt">Create Free Account</span><span class="sp"></span></button>
         <div class="alt-link"><a onclick="switchTab('login')">Already have an account? Log in</a></div>
       </section>
 
       <section id="verifyNotice" style="display:none;text-align:center;padding:8px 0">
-        <div style="font-size:44px;margin-bottom:14px">📩</div><h2 style="font-size:20px;font-weight:800;color:#fff;margin-bottom:10px">Check your email!</h2><p style="font-size:14px;color:var(--text-3);line-height:1.65;margin-bottom:20px">We sent a verification link to your email address.<br>Click the link to activate your <strong style="color:#fff">7-day free trial</strong>.</p><div style="background:rgba(109,94,245,.08);border:1px solid rgba(109,94,245,.22);border-radius:10px;padding:14px 16px;margin-bottom:20px;font-size:13px;color:#c3baff;line-height:1.6">Check your <strong>inbox</strong> and spam folder.<br><span id="verifyEmailHint" style="color:#fff;font-weight:600"></span></div><div style="font-size:12px;color:var(--text-3);margin-bottom:14px">Didn't receive it?</div><input type="email" id="verifyEmail2" placeholder="Your email address" autocomplete="email" style="width:100%;background:var(--card);border:1.5px solid var(--border-2);border-radius:8px;color:#fff;font-family:inherit;font-size:14px;padding:11px 14px;outline:none;margin-bottom:8px"><button type="button" onclick="resendVerify()" style="width:100%;padding:11px;border-radius:8px;border:1px solid rgba(109,94,245,.4);background:rgba(109,94,245,.1);color:var(--accent-2);font-family:inherit;font-size:13px;font-weight:700;cursor:pointer">Resend Verification Email</button><div id="resendResult" style="margin-top:10px;font-size:12px;display:none"></div><button type="button" onclick="showLoginFromVerification()" style="margin-top:12px;background:none;border:none;color:var(--text-3);font-family:inherit;font-size:12px;cursor:pointer;text-decoration:underline">Already verified? Log in</button>
+        <div style="font-size:44px;margin-bottom:14px">📩</div><h2 style="font-size:20px;font-weight:800;color:#fff;margin-bottom:10px">Check your email!</h2><p style="font-size:14px;color:var(--text-3);line-height:1.65;margin-bottom:20px">We sent a verification link to your email address.<br>Click the link to activate or restore your BeatViz account.</p><div style="background:rgba(109,94,245,.08);border:1px solid rgba(109,94,245,.22);border-radius:10px;padding:14px 16px;margin-bottom:20px;font-size:13px;color:#c3baff;line-height:1.6">Check your <strong>inbox</strong> and spam folder.<br><span id="verifyEmailHint" style="color:#fff;font-weight:600"></span></div><div style="font-size:12px;color:var(--text-3);margin-bottom:14px">Didn't receive it?</div><input type="email" id="verifyEmail2" placeholder="Your email address" autocomplete="email" style="width:100%;background:var(--card);border:1.5px solid var(--border-2);border-radius:8px;color:#fff;font-family:inherit;font-size:14px;padding:11px 14px;outline:none;margin-bottom:8px"><button type="button" onclick="resendVerify()" style="width:100%;padding:11px;border-radius:8px;border:1px solid rgba(109,94,245,.4);background:rgba(109,94,245,.1);color:var(--accent-2);font-family:inherit;font-size:13px;font-weight:700;cursor:pointer">Resend Verification Email</button><div id="resendResult" style="margin-top:10px;font-size:12px;display:none"></div><button type="button" onclick="showLoginFromVerification()" style="margin-top:12px;background:none;border:none;color:var(--text-3);font-family:inherit;font-size:12px;cursor:pointer;text-decoration:underline">Already verified? Log in</button>
       </section>
     </div>
   </main>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4"></script>
+<script src="beatviz-backend.js"></script>
 <script>
-const SCRIPTURL = 'https://script.google.com/macros/s/AKfycbxmlAuS2sftPJIuplMd5Scrv2PinK2D-IMVDM2CfxAsuJr2RzM7Yy-Jhh-Inoe5ptQzOQ/exec';
-const SUPABASE_URL = 'https://gzagsueuedwwhbhifbbl.supabase.co';
-
-const SUPABASE_ANON_KEY =
-  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imd6YWdzdWV1ZWR3d2hiaGlmYmJsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODg5NDUzNzMsImV4cCI6MjEwNDUyMTM3M30.72jA2glg0Z_4LkzNi71TBtyg4y8wwuSYYYnK-QQ1aYg';
-
-const supabaseClient = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_ANON_KEY,
-  {
-    auth: {
-      persistSession: true,
-      autoRefreshToken: true,
-      detectSessionInUrl: true,
-      flowType: 'implicit'
-    }
-  }
-);
+const supabaseClient = BeatViz.client;
 
 function switchTab(tab) {
   document.getElementById('verifyNotice').style.display = 'none';
@@ -119,193 +103,56 @@ function checkStrength(value) {
   bar.style.background = score ? colors[score - 1] : 'transparent';
 }
 
-async function callAPI(payload) {
-  try {
-    const response = await fetch(SCRIPTURL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
-    const text = await response.text();
-    return JSON.parse(text);
-  } catch (error) {
-    return { success: false, error: 'Cannot connect to server. Please check your internet and try again.' };
-  }
-}
-
-// Google sign-in and Google sign-up intentionally use the same Supabase OAuth flow.
-// Google/Supabase creates a user when the email is new, or signs in when it already exists.
 async function signInWithGoogle(source) {
-  clearMsg('loginErr');
-  clearMsg('signupErr');
-
-  const loginButton = document.getElementById('googleLoginBtn');
-  const signupButton = document.getElementById('googleSignupBtn');
-
-  if (loginButton) loginButton.disabled = true;
-  if (signupButton) signupButton.disabled = true;
-
-  const { error } = await supabaseClient.auth.signInWithOAuth({
-    provider: 'google',
-    options: {
-      redirectTo: 'https://beatviz.in/auth.html?google=1'
-    }
-  });
-
-  if (error) {
-    if (loginButton) loginButton.disabled = false;
-    if (signupButton) signupButton.disabled = false;
-
-    showMsg(
-      source === 'signup' ? 'signupErr' : 'loginErr',
-      'Google sign-in failed: ' + error.message
-    );
-  }
+  const id=source==='signup'?'signupErr':'loginErr';
+  clearMsg(id);
+  try {
+    const {error}=await supabaseClient.auth.signInWithOAuth({provider:'google',options:{redirectTo:BeatViz.page('auth.html?google=1')}});
+    if(error) throw error;
+  } catch(error) {showMsg(id,error.message || 'Google sign-in is unavailable.');}
 }
-
-async function finishGoogleLogin() {
-  const params = new URLSearchParams(window.location.search);
-
-  if (params.get('google') !== '1') {
-    return;
-  }
-
-  document.getElementById('formLogin').style.display = 'block';
-  document.getElementById('formSignup').style.display = 'none';
-
-  showMsg(
-    'loginOk',
-    'Google sign-in successful. Setting up your BeatViz account…'
-  );
-
-  let session = null;
-
-  /*
-    First, try the normal Supabase persisted session.
-  */
-  const initial = await supabaseClient.auth.getSession();
-
-  if (initial.data && initial.data.session) {
-    session = initial.data.session;
-  }
-
-  /*
-    If no persisted session exists yet, read the OAuth tokens from
-    the URL fragment and explicitly save them to Supabase storage.
-  */
-  if (!session && window.location.hash) {
-    const hashParams = new URLSearchParams(
-      window.location.hash.substring(1)
-    );
-
-    const accessToken = hashParams.get('access_token');
-    const refreshToken = hashParams.get('refresh_token');
-
-    if (accessToken && refreshToken) {
-      const setResult = await supabaseClient.auth.setSession({
-        access_token: accessToken,
-        refresh_token: refreshToken
-      });
-
-      if (setResult.data && setResult.data.session) {
-        session = setResult.data.session;
-      }
-    }
-  }
-
-  /*
-    One final retry after Supabase has processed the hash.
-  */
-  if (!session) {
-    await new Promise(function(resolve) {
-      setTimeout(resolve, 500);
-    });
-
-    const retry = await supabaseClient.auth.getSession();
-
-    if (retry.data && retry.data.session) {
-      session = retry.data.session;
-    }
-  }
-
-  if (!session || !session.access_token) {
-    console.error('No Supabase session after OAuth callback.');
-
-    showMsg(
-      'loginErr',
-      'Google session could not be completed. Please try again.'
-    );
-
-    return;
-  }
-
-  const result = await callAPI({
-    action: 'syncGoogleUser',
-    accessToken: session.access_token
-  });
-
-  if (!result || !result.success) {
-    console.error('BeatViz Google sync failed:', result);
-
-    showMsg(
-      'loginErr',
-      (result && result.error) ||
-      'Could not create your BeatViz account after Google sign-in.'
-    );
-
-    return;
-  }
-
-  saveSession(result);
-
-  /*
-    Remove Google callback parameters and token fragment from URL.
-  */
-  window.history.replaceState(
-    {},
-    document.title,
-    window.location.pathname
-  );
-
-  window.location.replace('app.html');
+async function finishLogin() {
+  const hash=new URLSearchParams(location.hash.slice(1));
+  const callbackError=hash.get('error_description') || new URLSearchParams(location.search).get('error_description');
+  if(callbackError) {showMsg('loginErr',callbackError);return;}
+  try {
+    const {data,error}=await supabaseClient.auth.getSession();
+    if(error) throw error;
+    if(data.session) {BeatViz.clearLegacySession();location.replace('app.html');}
+    else if(new URLSearchParams(location.search).has('google')) showMsg('loginErr','Google sign-in did not complete. Please try again.');
+  } catch(error) {showMsg('loginErr',error.message);}
 }
-
 async function doLogin() {
-  const email = document.getElementById('lEmail').value.trim();
-  const password = document.getElementById('lPass').value;
-  clearMsg('loginErr'); clearMsg('loginOk');
-  if (!email || !password) { showMsg('loginErr', 'Please fill in your email and password.'); return; }
-  setLD('loginBtn', true);
-  const result = await callAPI({ action: 'login', email: email, password: password });
-  setLD('loginBtn', false);
-  if (result && result.success) {
-    saveSession(result);
-    showMsg('loginOk', 'Login successful! Redirecting…');
-    setTimeout(function() { window.location.href = 'app.html'; }, 700);
-    return;
-  }
-  if (result && result.needsVerification) { showVerificationNotice(email); return; }
-  showMsg('loginErr', (result && result.error) || 'Invalid email or password.');
+  const email=document.getElementById('lEmail').value.trim(),password=document.getElementById('lPass').value;
+  clearMsg('loginErr');clearMsg('loginOk');
+  if(!email||!password){showMsg('loginErr','Please enter email and password.');return;}
+  setLD('loginBtn',true);
+  try {
+    const {error}=await supabaseClient.auth.signInWithPassword({email,password});
+    if(error) {
+      if(error.code==='email_not_confirmed'){showVerificationNotice(email);return;}
+      throw error;
+    }
+    BeatViz.clearLegacySession();location.replace('app.html');
+  } catch(error) {showMsg('loginErr',error.message || 'Unable to log in.');}
+  finally {setLD('loginBtn',false);}
 }
-
 async function doSignup() {
-  const name = document.getElementById('sName').value.trim();
-  const email = document.getElementById('sEmail').value.trim();
-  const password = document.getElementById('sPass').value;
-  const confirmPassword = document.getElementById('sPass2').value;
-  clearMsg('signupErr'); clearMsg('signupOk');
-  document.getElementById('sPassErr').classList.remove('show');
-  document.getElementById('sPass2Err').classList.remove('show');
-  if (!name || !email || !password || !confirmPassword) { showMsg('signupErr', 'Please fill in all fields.'); return; }
-  if (password.length < 6) { document.getElementById('sPassErr').classList.add('show'); return; }
-  if (password !== confirmPassword) { document.getElementById('sPass2Err').classList.add('show'); return; }
-  setLD('signupBtn', true);
-  const result = await callAPI({ action: 'signup', name: name, email: email, password: password });
-  setLD('signupBtn', false);
-  if (result && result.success) {
-    if (result.needsVerification) { showVerificationNotice(result.email || email); return; }
-    saveSession(result);
-    showMsg('signupOk', 'Account created! Redirecting…');
-    setTimeout(function() { window.location.href = 'app.html'; }, 900);
-    return;
-  }
-  showMsg('signupErr', (result && result.error) || 'Signup failed. Please try again.');
+  const name=document.getElementById('sName').value.trim(),email=document.getElementById('sEmail').value.trim();
+  const password=document.getElementById('sPass').value,confirmPassword=document.getElementById('sPass2').value;
+  clearMsg('signupErr');clearMsg('signupOk');
+  document.getElementById('sPassErr').classList.remove('show');document.getElementById('sPass2Err').classList.remove('show');
+  if(!name||!email||!password||!confirmPassword){showMsg('signupErr','Please fill in all fields.');return;}
+  if(password.length<8){document.getElementById('sPassErr').classList.add('show');return;}
+  if(password!==confirmPassword){document.getElementById('sPass2Err').classList.add('show');return;}
+  setLD('signupBtn',true);
+  try {
+    const {data,error}=await supabaseClient.auth.signUp({email,password,options:{data:{name,marketing_opt_in:document.getElementById('marketingOptIn').checked},emailRedirectTo:BeatViz.page('verify.html')}});
+    if(error) throw error;
+    if(data.session){BeatViz.clearLegacySession();location.replace('app.html');return;}
+    showVerificationNotice(email);
+  } catch(error) {showMsg('signupErr',error.message || 'Unable to create account.');}
+  finally {setLD('signupBtn',false);}
 }
 
 function showVerificationNotice(email) {
@@ -316,31 +163,19 @@ function showVerificationNotice(email) {
   document.getElementById('verifyEmail2').value = email;
 }
 
-function saveSession(result) {
-  localStorage.setItem('bvtoken', result.token);
-  localStorage.setItem('bvuser', JSON.stringify({ name: result.name, email: result.email, id: result.userId }));
-  localStorage.setItem('bvsub', JSON.stringify({ isActive: result.isActive || false, trialActive: result.trialActive || false, trialDaysLeft: result.trialDaysLeft || 0, trialEnd: result.trialEnd || null, trialUsed: result.trialUsed || false, expiresAt: result.expiresAt || null }));
-}
-
 function showMsg(id, message) { const element = document.getElementById(id); if (!element) return; element.textContent = message; element.classList.add('show'); }
 function clearMsg(id) { const element = document.getElementById(id); if (element) element.classList.remove('show'); }
 function setLD(id, isLoading) { const button = document.getElementById(id); if (!button) return; button.disabled = isLoading; button.classList.toggle('ld', isLoading); }
 
 async function resendVerify() {
-  const email = document.getElementById('verifyEmail2').value.trim();
-  const resultEl = document.getElementById('resendResult');
-  if (!email) { resultEl.textContent = 'Enter your email address.'; resultEl.style.color = '#f0525c'; resultEl.style.display = 'block'; return; }
-  const result = await callAPI({ action: 'resendVerification', email: email });
-  resultEl.textContent = result && result.success ? 'Sent! Check your inbox.' : ((result && result.error) || 'Could not send the email.');
-  resultEl.style.color = result && result.success ? '#2ecc8f' : '#f0525c';
-  resultEl.style.display = 'block';
+  const email=document.getElementById('verifyEmail2').value.trim(),el=document.getElementById('resendResult');
+  el.style.display='block';
+  if(!email){el.textContent='Enter your email address.';return;}
+  const {error}=await supabaseClient.auth.resend({type:'signup',email,options:{emailRedirectTo:BeatViz.page('verify.html')}});
+  el.textContent=error?error.message:'If your account needs verification, check your inbox.';
+  el.style.color=error?'#f0525c':'#2ecc8f';
 }
-
-  finishGoogleLogin();
-
-
-// Email-password users use bvtoken. Google users use the Supabase session.
-// Do not redirect based on bvtoken alone until your app.html handles both sessions.
+finishLogin();
 </script>
 </body>
 </html>

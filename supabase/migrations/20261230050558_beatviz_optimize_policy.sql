@@ -1,0 +1,2 @@
+alter policy bv_projects_own_insert on public.bv_projects with check ((select auth.uid())=user_id and coalesce((select auth.jwt())->>'is_anonymous','false')<>'true');
+alter policy bv_media_own_insert on storage.objects with check (bucket_id='beatviz-media' and (storage.foldername(name))[1]=(select auth.uid()::text) and coalesce((select auth.jwt())->>'is_anonymous','false')<>'true');

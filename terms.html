@@ -75,21 +75,21 @@ a:hover{text-decoration:underline}
 
     <h2>3. Subscription & Payment</h2>
     <ul>
-      <li>BeatViz Pro costs <strong>₹625/month</strong> (inclusive of 18% GST).</li>
+      <li>The current Launch Pass costs <strong>₹199 for 30 days</strong>. The amount is displayed before you pay.</li>
       <li>Payments are processed securely via <strong>Razorpay</strong>. We do not store your card details.</li>
-      <li>Subscriptions are billed monthly. You may cancel at any time.</li>
-      <li>A GST-compliant invoice is emailed to you upon each successful payment.</li>
+      <li>The pass is a one-time payment for 30 days of paid access. It does not renew automatically.</li>
+      <li>A payment receipt is recorded after successful payment. Contact support if you require an applicable tax invoice.</li>
       <li>Prices may change. We will notify you 30 days in advance of any price changes.</li>
     </ul>
 
     <h2>4. Free Trial</h2>
-    <p>New accounts receive <strong>1 free video</strong> with no credit card required. The free trial is limited to one per person/email address.</p>
+    <p>New verified accounts receive a <strong>7-day free trial</strong> with no credit card required. The free trial is limited to one per person/email address. The anonymous promo editor offers one local demo export; its counter is browser-based.</p>
 
     <h2>5. Content & Intellectual Property</h2>
     <ul>
       <li>You retain all rights to audio and images you upload.</li>
-      <li>You grant BeatViz a temporary license to process your content for video generation only.</li>
-      <li>We do not store or share your uploaded content after video generation.</li>
+      <li>You grant BeatViz permission to process your uploaded content to provide editing, video generation and any cloud project storage you choose to use.</li>
+      <li>Local-only editing does not upload original media to cloud storage. When you choose cloud save, your project and original media are stored privately for reopening and editing; you may delete saved projects.</li>
       <li>You are responsible for ensuring you have rights to all content you upload (music, images).</li>
       <li>Do not upload copyrighted music without proper licensing.</li>
     </ul>
@@ -130,13 +130,13 @@ a:hover{text-decoration:underline}
       <li><strong>Account info:</strong> Name and email address (provided at registration).</li>
       <li><strong>Payment info:</strong> Payment is processed by Razorpay. BeatViz never sees or stores your card details.</li>
       <li><strong>Usage data:</strong> Number of videos generated, subscription status.</li>
-      <li><strong>Uploaded content:</strong> Audio files and images you upload for video creation. These are processed temporarily and not stored permanently.</li>
+      <li><strong>Uploaded content:</strong> Audio, video, images and editing content. Files used locally stay in your browser; cloud-saved projects include uploaded original media and editing settings.</li>
     </ul>
 
     <h2>2. How We Use Your Information</h2>
     <ul>
       <li>To provide and improve the BeatViz service.</li>
-      <li>To process payments and send GST invoices.</li>
+      <li>To process payments and provide payment receipts.</li>
       <li>To send important service notifications and updates.</li>
       <li>We do not sell your personal data to third parties.</li>
       <li>We do not use your uploaded audio or images for training AI models.</li>
@@ -144,8 +144,8 @@ a:hover{text-decoration:underline}
 
     <h2>3. Data Storage</h2>
     <ul>
-      <li>Account data is stored in Google Sheets (secured Google Workspace infrastructure).</li>
-      <li>Uploaded files are processed in your browser — they are never sent to our servers.</li>
+      <li>Account data is stored in Supabase Auth and its protected database. Cloud projects and uploaded media are stored in private Supabase Storage and protected per account.</li>
+      <li>Editing and video rendering are performed in your browser. Cloud save uploads originals and project data to private Supabase Storage and database; cloud-saved data is retained for project access until deleted, subject to backups and applicable requirements.</li>
       <li>Generated videos are downloaded directly to your device.</li>
     </ul>
 
@@ -153,7 +153,9 @@ a:hover{text-decoration:underline}
     <ul>
       <li><strong>Razorpay:</strong> Payment processing. Their privacy policy applies to payment data.</li>
       <li><strong>Netlify:</strong> Website hosting. Standard access logs may be maintained.</li>
-      <li><strong>Google Apps Script:</strong> Backend processing for account management.</li>
+      <li><strong>Supabase:</strong> Authentication, account management, cloud projects and backend processing.</li>
+      <li><strong>Google:</strong> Optional Google sign-in shares verified account identity for authentication.</li>
+      <li><strong>Resend:</strong> When configured, transactional email and optional marketing email delivery, including the recipient email and relevant receipt or account message.</li>
     </ul>
 
     <h2>5. Cookies</h2>
@@ -182,7 +184,7 @@ a:hover{text-decoration:underline}
     </div>
 
     <h2>Free Trial First</h2>
-    <p>Every new account gets <strong>1 free video</strong> before any payment is required. We encourage you to try before subscribing.</p>
+    <p>New verified accounts get a <strong>7-day free trial</strong> before any payment is required. We encourage you to try before purchasing.</p>
 
     <h2>Refund Eligibility</h2>
     <ul>
@@ -195,7 +197,7 @@ a:hover{text-decoration:underline}
     <ul>
       <li>Refunds are not provided if you have generated videos during the subscription period and are requesting a refund after 7 days.</li>
       <li>Refunds are not provided if you violated our Terms of Service.</li>
-      <li>Monthly renewals are non-refundable once the billing period has started (beyond the 7-day window).</li>
+      <li>Subsequent purchases are non-refundable once the billing period has started (beyond the 7-day window).</li>
     </ul>
 
     <h2>How to Request a Refund</h2>

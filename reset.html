@@ -97,7 +97,7 @@ em{color:var(--cyan);font-style:normal}
       <div class="msg ok" id="newOk"></div>
       <div class="field">
         <label>NEW PASSWORD</label>
-        <input type="password" id="newPass" placeholder="Min 6 characters" oninput="checkStrength(this.value)">
+        <input type="password" id="newPass" placeholder="Min 8 characters" oninput="checkStrength(this.value)">
         <div class="pwd-strength"><div class="pwd-bar" id="pwdBar"></div></div>
       </div>
       <div class="field">
@@ -113,53 +113,47 @@ em{color:var(--cyan);font-style:normal}
 </div>
 
 <script>
-const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxmlAuS2sftPJIuplMd5Scrv2PinK2D-IMVDM2CfxAsuJr2RzM7Yy-Jhh-Inoe5ptQzOQ/exec';
-
-// Check if we have a reset token in URL
-const params = new URLSearchParams(location.search);
-const resetToken = params.get('token');
-const resetEmail = params.get('email');
-
-if (resetToken && resetEmail) {
-  document.getElementById('stepEmail').style.display = 'none';
-  document.getElementById('stepNew').style.display = 'block';
+window.bvRecoveryLink = new URLSearchParams(location.hash.slice(1)).get('type') === 'recovery';
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4"></script>
+<script src="beatviz-backend.js"></script>
+<script>
+let recoveryReady=false;
+function showRecoveryForm() {
+  recoveryReady=true;
+  document.getElementById('stepEmail').style.display='none';
+  document.getElementById('stepNew').style.display='block';
 }
-
-// ── SEND RESET EMAIL ──
+BeatViz.client.auth.onAuthStateChange((event,session)=>{if(event==='PASSWORD_RECOVERY'&&session)showRecoveryForm();});
+BeatViz.client.auth.getSession().then(({data})=>{if(window.bvRecoveryLink&&data.session)showRecoveryForm();});
 async function sendReset() {
-  const email = document.getElementById('emailIn').value.trim();
-  showMsg('emailErr', '');
-  if (!email) { showMsg('emailErr', 'Please enter your email address.'); return; }
-  setLoading('sendBtn', true);
-  const res = await callAPI({ action: 'forgotPassword', email });
-  setLoading('sendBtn', false);
-  if (res && res.success) {
-    showMsg('emailOk', '✓ Reset link sent! Check your inbox (and spam folder).');
-    document.getElementById('emailIn').disabled = true;
-    document.getElementById('sendBtn').disabled = true;
-  } else {
-    showMsg('emailErr', res?.error || 'Email not found. Please check and try again.');
-  }
+  const email=document.getElementById('emailIn').value.trim();
+  showMsg('emailErr','');
+  if(!email){showMsg('emailErr','Please enter your email address.');return;}
+  setLoading('sendBtn',true);
+  try {
+    const {error}=await BeatViz.client.auth.resetPasswordForEmail(email,{redirectTo:BeatViz.page('reset.html')});
+    if(error)throw error;
+    showMsg('emailOk','If an account exists, a reset link has been sent. Check your inbox.');
+  }catch(error){showMsg('emailErr',error.message);}
+  finally {setLoading('sendBtn',false);}
 }
-
-// ── SET NEW PASSWORD ──
 async function doReset() {
-  const pass = document.getElementById('newPass').value;
-  const pass2 = document.getElementById('newPass2').value;
-  showMsg('newErr', '');
-  if (pass.length < 6) { showMsg('newErr', 'Password must be at least 6 characters.'); return; }
-  if (pass !== pass2) { showMsg('newErr', 'Passwords do not match.'); return; }
-  setLoading('resetBtn', true);
-  const res = await callAPI({ action: 'resetPassword', email: resetEmail, token: resetToken, newPassword: pass });
-  setLoading('resetBtn', false);
-  if (res && res.success) {
-    showMsg('newOk', '✓ Password updated! Redirecting to login…');
-    setTimeout(() => window.location.href = 'auth.html?mode=login', 2000);
-  } else {
-    showMsg('newErr', res?.error || 'Reset link expired. Please request a new one.');
-  }
+  const pass=document.getElementById('newPass').value,pass2=document.getElementById('newPass2').value;
+  showMsg('newErr','');
+  if(!recoveryReady){showMsg('newErr','Request a fresh reset link.');return;}
+  if(pass.length<8){showMsg('newErr','Password must be at least 8 characters.');return;}
+  if(pass!==pass2){showMsg('newErr','Passwords do not match.');return;}
+  setLoading('resetBtn',true);
+  try {
+    const {error}=await BeatViz.client.auth.updateUser({password:pass});
+    if(error)throw error;
+    await BeatViz.client.auth.signOut();
+    showMsg('newOk','Password updated. Redirecting…');
+    setTimeout(()=>location.replace('auth.html'),1000);
+  }catch(error){showMsg('newErr',error.message);}
+  finally{setLoading('resetBtn',false);}
 }
-
 // ── PASSWORD STRENGTH ──
 function checkStrength(v) {
   const bar = document.getElementById('pwdBar');
@@ -175,12 +169,6 @@ function checkStrength(v) {
 }
 
 // ── HELPERS ──
-async function callAPI(data) {
-  try {
-    const r = await fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify(data), headers: { 'Content-Type': 'text/plain;charset=utf-8' } });
-    return await r.json();
-  } catch(e) { return { success: false, error: 'Cannot connect to server.' }; }
-}
 function showMsg(id, msg) {
   const el = document.getElementById(id);
   if (!el) return;

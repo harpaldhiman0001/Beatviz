@@ -68,43 +68,21 @@ p{font-size:14px;color:#64748b;line-height:1.65;margin-bottom:16px}
 </div>
 
 <script>
-// ── UPDATE THIS URL after every new Apps Script deployment ──
-const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxmlAuS2sftPJIuplMd5Scrv2PinK2D-IMVDM2CfxAsuJr2RzM7Yy-Jhh-Inoe5ptQzOQ/exec';
-
-async function callAPI(data) {
-  try {
-    // IMPORTANT: must use text/plain — 'application/json' causes CORS preflight that Apps Script blocks
-    const r = await fetch(SCRIPT_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify(data)
-    });
-    if (!r.ok) throw new Error('Server returned ' + r.status);
-    return await r.json();
-  } catch(e) { return { success: false, error: e.message }; }
-}
-
+window.bvVerifyError = new URLSearchParams(location.hash.slice(1)).get('error_description') || new URLSearchParams(location.search).get('error_description');
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4"></script>
+<script src="beatviz-backend.js"></script>
+<script>
 async function verify() {
-  const params = new URLSearchParams(location.search);
-  const token  = params.get('token');
-
-  if (!token) {
-    showError('No verification token found in this link. Please check your email and try again.');
-    return;
-  }
-
-  const r = await callAPI({ action:'verifyEmail', token });
-
-  if (r.success) {
-    document.getElementById('stateVerifying').style.display = 'none';
-    document.getElementById('stateOk').style.display = 'block';
-    if (r.name) document.getElementById('okMsg').textContent =
-      `Welcome, ${r.name}! Your email is verified and your 7-day free trial is now active.`;
-  } else {
-    showError(r.error || 'Verification failed. The link may have expired.');
-  }
+  if(window.bvVerifyError){showError(window.bvVerifyError);return;}
+  try {
+    const user=await BeatViz.currentUser();
+    if(!user?.email_confirmed_at){showError('Verification link expired. Request a new verification email.');return;}
+    document.getElementById('stateVerifying').style.display='none';
+    document.getElementById('stateOk').style.display='block';
+    document.getElementById('okMsg').textContent='Your email is verified. You can now open BeatViz.';
+  } catch(error){showError(error.message);}
 }
-
 function showError(msg) {
   document.getElementById('stateVerifying').style.display = 'none';
   document.getElementById('stateErr').style.display = 'block';
@@ -116,7 +94,8 @@ async function resend() {
   const msg   = document.getElementById('resendMsg');
   if (!email) { msg.textContent = 'Enter your email first'; msg.className='msg err'; msg.style.display='block'; return; }
 
-  const r = await callAPI({ action:'resendVerification', email });
+  const {error} = await BeatViz.client.auth.resend({type:'signup',email,options:{emailRedirectTo:BeatViz.page('verify.html')}});
+  const r = {success:!error,error:error?.message};
   msg.textContent  = r.success ? '✓ Verification email sent — check your inbox' : (r.error || 'Failed');
   msg.className    = 'msg ' + (r.success ? 'ok' : 'err');
   msg.style.display= 'block';

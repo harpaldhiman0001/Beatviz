@@ -317,7 +317,7 @@ h1 span{background:linear-gradient(135deg,#ec4899,#7c3aed,#06b6d4);-webkit-backg
   <div class="paywall-card">
     <div class="paywall-icon">🎬</div>
     <div class="paywall-title">Your Free Video is Ready!</div>
-    <p class="paywall-sub">You've used your 1 free promo video. Upgrade to BeatViz Pro to create unlimited beat-sync promo videos for your business.</p>
+    <p class="paywall-sub">You've used your 1 free promo video. Upgrade to BeatViz Creator to create unlimited beat-sync promo videos for your business.</p>
     <ul class="paywall-features">
       <li>Unlimited promo videos — download anytime</li>
       <li>Unlimited music videos from your songs</li>
@@ -326,20 +326,22 @@ h1 span{background:linear-gradient(135deg,#ec4899,#7c3aed,#06b6d4);-webkit-backg
       <li>Priority support within 24 hours</li>
     </ul>
     <div class="paywall-price">
-      <div class="amount">₹625<span style="font-size:18px;font-weight:500">/mo</span></div>
-      <div class="period">BeatViz Pro — cancel anytime</div>
-      <div class="gst">Inclusive of 18% GST</div>
+      <div class="amount">₹199<span style="font-size:18px;font-weight:500"> / 30 days</span></div>
+      <div class="period">BeatViz Creator — one-time pass</div>
+      <div class="gst">No automatic renewal</div>
     </div>
     <div class="paywall-btns">
-      <button class="pw-btn pw-btn-primary" onclick="goToPricing()">🚀 Get BeatViz Pro</button>
+      <button class="pw-btn pw-btn-primary" onclick="goToPricing()">🚀 Get BeatViz Creator</button>
       <button class="pw-btn pw-btn-login" onclick="goToLogin()">Already a member? Log in</button>
     </div>
-    <p class="paywall-free-note">First month free when you sign up today · No card required for trial</p>
+    <p class="paywall-free-note">New members: 7-day free trial · No card required for trial</p>
   </div>
 </div>
 
 </main>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4"></script>
+<script src="beatviz-backend.js"></script>
 <script>
 // ── STATE ──
 const images   = []; // {img, txt1, txt2, color}
@@ -961,21 +963,14 @@ function incrementPromoCount() {
   catch(e) {}
 }
 
-function checkPaywall() {
-  // Check if user is logged in via BeatViz session
-  try {
-    const session = JSON.parse(localStorage.getItem('bv_session') || '{}');
-    if (session.isPro) return false; // Pro user — no paywall
-    if (session.email) {
-      // Free trial user — check video count from session
-      const used = session.videosUsed || 0;
-      if (used >= FREE_LIMIT) return true;
-    }
-  } catch(e) {}
-  // Not logged in — check local count
-  return getPromoCount() >= FREE_LIMIT;
+let promoIsPaid=false;
+async function refreshPromoPlan(){
+  try{
+    const account=await BeatViz.currentUser();
+    promoIsPaid=!!(account&&(await BeatViz.status(account.id)).isActive);
+  }catch{promoIsPaid=false;}
 }
-
+function checkPaywall(){return !promoIsPaid&&getPromoCount()>=FREE_LIMIT;}
 function showPaywall() {
   const overlay = document.getElementById('paywallOverlay');
   overlay.style.display = 'flex';
@@ -988,54 +983,20 @@ function hidePaywall() {
   document.body.style.overflow = '';
 }
 
-window.goToPricing = () => { window.location.href = '/auth.html?mode=register&plan=pro'; };
-window.goToLogin   = () => { window.location.href = '/auth.html?mode=login&redirect=promo-video-maker.html'; };
+window.goToPricing = () => { window.location.href = '/auth.html?mode=signup'; };
+window.goToLogin   = () => { window.location.href = '/auth.html?mode=login'; };
 
-// ── HOOK INTO RECORD BUTTON ──
-// Override startRecord to check paywall first
-const _originalStartRecord = startRecord;
-window.startRecord = async function() {
-  if (checkPaywall()) {
-    showPaywall();
-    return;
-  }
-  await _originalStartRecord();
+// Recheck authenticated entitlement before recording; anonymous demo limit stays local.
+const originalStartRecord=startRecord;
+window.startRecord=async function(){
+  await refreshPromoPlan();
+  if(checkPaywall()){showPaywall();return;}
+  await originalStartRecord();
 };
-
-// ── HOOK INTO DOWNLOAD COMPLETE ──
-// After successful download, increment count and check paywall
-const _origRecorderOnStop = null;
-function onVideoDownloaded() {
-  incrementPromoCount();
-  // Show paywall after short delay so user sees the download first
-  setTimeout(() => {
-    if (checkPaywall()) showPaywall();
-  }, 2500);
+function onVideoDownloaded(){
+  if(!promoIsPaid)incrementPromoCount();
+  setTimeout(()=>{if(checkPaywall())showPaywall();},2500);
 }
-
-// Patch the recorder onstop to also call onVideoDownloaded
-const _origStartRecord = startRecord;
-window.startRecord = async function() {
-  if (checkPaywall()) { showPaywall(); return; }
-  
-  // Run original but intercept the download
-  await _origStartRecord();
-  // Note: download happens inside startRecord's onstop callback
-  // We patch it below
-};
-
-// Simpler approach: patch after download in recorder.onstop
-// We intercept by wrapping the recorder creation
-// Actually simplest: check AFTER record button click
-// The cleanest approach for this architecture:
-const recBtnEl = document.getElementById('recBtn');
-recBtnEl.addEventListener('click', function(e) {
-  if (checkPaywall()) {
-    e.stopImmediatePropagation();
-    showPaywall();
-  }
-}, true); // capture phase — fires before onclick
-
 // After download completes (status text changes), show paywall
 const statusEl = document.getElementById('statusTxt');
 const observer = new MutationObserver(() => {
@@ -1056,6 +1017,7 @@ observer.observe(statusEl, { childList: true, subtree: true, characterData: true
   }
 })();
 
+refreshPromoPlan();
 // ── INIT ──
 canvas.width=fmt.w; canvas.height=fmt.h;
 canvas.style.width=fmt.dw+'px'; canvas.style.height=fmt.dh+'px';

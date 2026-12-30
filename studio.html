@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#10101a"><meta name="robots" content="noindex">
+<title>BeatViz Release Studio</title>
+<meta name="description" content="Your BeatViz creator workspace: create music videos, release art, captions and promotion plans.">
+<link rel="stylesheet" href="studio.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4" defer></script>
+<script src="beatviz-backend.js" defer></script>
+<script src="release-tools.js" defer></script>
+<script src="studio.js" defer></script>
+</head>
+<body data-loading>
+<div class="gate" id="gate" role="status"><div><span class="logo">BeatViz<span>.</span></span><p id="gateMessage">Opening your studio…</p><a href="auth.html">Return to sign in</a> · <a href="app.html">Open video editor</a></div></div>
+<div class="shell" id="shell">
+  <aside class="sidebar">
+    <a class="logo" href="index.html">BeatViz<span>.</span><small>RELEASE STUDIO</small></a>
+    <nav class="navigation" aria-label="Studio tools">
+      <button class="nav-item active" data-view="overview"><span class="nav-symbol">⌂</span>Overview</button>
+      <button class="nav-item" data-view="releases"><span class="nav-symbol">▤</span>My releases</button>
+      <button class="nav-item" data-view="templates"><span class="nav-symbol">▶</span>Video templates</button>
+      <button class="nav-item" data-view="poster"><span class="nav-symbol">▧</span>Artwork maker</button>
+      <button class="nav-item" data-view="marketing"><span class="nav-symbol">✎</span>Marketing kit</button>
+      <button class="nav-item" data-view="brand"><span class="nav-symbol">◈</span>Brand kit</button>
+      <a class="nav-item" href="app.html" data-leave><span class="nav-symbol">↗</span>Video editor</a>
+    </nav>
+    <div class="side-bottom"><div class="membership"><span class="eyebrow">YOUR CREATOR PASS</span><b id="sidePass">Checking access…</b><span id="sideExpiry"></span><a href="app.html?upgrade=1" data-leave class="side-upgrade" id="sideUpgrade">Explore Creator · ₹199 / 30 days</a></div><a href="terms.html" target="_blank" rel="noopener">Privacy & terms</a><a href="mailto:support@beatviz.in">Support</a></div>
+  </aside>
+  <div class="workspace">
+    <header class="topbar">
+      <div class="crumb"><a href="index.html">BeatViz.</a><span>/</span><span id="viewName">Overview</span></div>
+      <div class="account"><span class="plan" id="accountPlan">Checking…</span><span class="avatar" id="avatar">B</span><span class="account-name" id="accountName">Creator</span><button class="ghost compact" id="logoutBtn">Sign out</button></div>
+    </header>
+    <main class="main" id="main">
+      <section class="view" data-page="overview">
+        <div class="welcome"><div><span class="eyebrow">YOUR MUSIC WORKSPACE</span><h1>One song.<br>Every release asset.</h1><p>Make videos in the editor, design artwork, prepare promotional copy and keep every release organized.</p><div class="actions"><button class="primary" id="newRelease">＋ New release</button><a class="secondary" href="app.html" data-leave>Open video editor ↗</a></div></div><div class="hero-art" aria-hidden="true"><div class="hero-disc"><i></i></div><div class="hero-cover"><div class="cover-label">BEATVIZ STUDIO</div><div class="cover-text">YOUR<br>SONG<span>.</span></div><div class="cover-line"></div></div><div class="hero-wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div>
+        <div class="section-title"><div><h2>What are you making?</h2><p>Start with a format or a tool.</p></div></div>
+        <div class="tool-grid">
+          <a href="app.html?preset=sad-cinema" class="tool-card" data-leave><div class="tool-art art-video"><div class="mini-film"><b>YOUR<br>LYRICS</b><i></i><i></i></div></div><div class="tool-info"><h3>Lyric video <span>↗</span></h3><p>Full song, editable timeline</p></div></a>
+          <a href="app.html?preset=night-drive" class="tool-card" data-leave><div class="tool-art art-wave"><div class="mini-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div><div class="tool-info"><h3>Visualizer <span>↗</span></h3><p>Beat-reactive motion</p></div></a>
+          <a href="app.html?preset=reel-pulse" class="tool-card" data-leave><div class="tool-art art-reel"><div class="mini-phone"><b>NEW<br>RELEASE</b><i></i></div></div><div class="tool-info"><h3>Reels & Shorts <span>↗</span></h3><p>Vertical promotional clips</p></div></a>
+          <button class="tool-card" data-view="poster"><div class="tool-art art-poster"><div class="mini-poster"><span>ARTIST</span><b>SONG<br>TITLE</b><i></i></div></div><div class="tool-info"><h3>Artwork <span>→</span></h3><p>Thumbnails, posters and covers</p></div></button>
+          <button class="tool-card" data-view="marketing"><div class="tool-art art-marketing"><div class="mini-paper"><b>Release caption</b><i></i><i></i><i></i><em>#NewMusic</em></div></div><div class="tool-info"><h3>Marketing kit <span>→</span></h3><p>Editable copy and launch ideas</p></div></button>
+          <button class="tool-card" data-view="brand"><div class="tool-art art-brand"><div class="mini-palette"><i></i><i></i><i></i><b>Aa</b></div></div><div class="tool-info"><h3>Brand kit <span>→</span></h3><p>Your artist name and colors</p></div></button>
+        </div>
+        <div class="section-title"><div><h2>Continue creating</h2><p>Your private saved work.</p></div><button class="text-button" data-view="releases">View releases →</button></div>
+        <div class="recent-grid"><div class="panel"><h3>Release kits</h3><div id="recentKits" class="items"><p class="empty">Loading releases…</p></div></div><div class="panel"><h3>Video projects</h3><div id="recentProjects" class="items"><p class="empty">Loading projects…</p></div></div></div>
+      </section>
+      <section class="view" data-page="releases" hidden>
+        <div class="section-title page-title"><div><span class="eyebrow">RELEASE ORGANIZER</span><h1>My releases</h1><p>Keep each song’s details, artwork, copy and launch checklist in one place.</p></div><button class="primary" id="newRelease2">＋ New release</button></div>
+        <div class="columns"><div class="panel form-panel"><div class="panel-head"><h2 id="releaseHeading">New release</h2><span class="state-dot" id="saveState">Not saved</span></div>
+          <div class="form-grid">
+            <label>Song title<input id="song" maxlength="120" placeholder="Your next single"></label>
+            <label>Artist name<input id="artist" maxlength="120" placeholder="Artist / band"></label>
+            <label>Language<select id="language"><option>English</option><option>Hindi</option><option>Punjabi</option><option>Other</option></select></label>
+            <label>Mood<select id="mood"><option>Sad</option><option>Romantic</option><option>Energetic</option><option>Chill</option><option>Devotional</option><option>Other</option></select></label>
+            <label>Release stage<select id="stage"><option value="upcoming">Coming soon</option><option value="released">Out now</option></select></label>
+            <label>Release date<input id="date" type="date"></label>
+            <label class="full">Song or pre-save link<input id="link" type="url" maxlength="1200" placeholder="https://…"></label>
+            <label class="full">Hook or story behind the track<textarea id="hook" maxlength="500" rows="3" placeholder="What should listeners feel?"></textarea></label>
+            <label class="full">Credits<textarea id="credits" maxlength="500" rows="2" placeholder="Singer, lyrics, composer, production…"></textarea></label>
+            <label class="full">Private production notes<textarea id="notes" maxlength="2000" rows="3" placeholder="Ideas, tasks, links and reminders."></textarea></label>
+          </div><div class="actions"><button class="primary" data-save>Save release to cloud</button><button class="secondary" id="deleteRelease">Delete saved release</button></div>
+          <p class="helper">Save your release before switching devices. Artwork is compressed and stored privately when saved.</p>
+        </div><div class="stack"><div class="panel"><div class="panel-head"><h2>Release checklist</h2><b id="checkCount">0 / 10</b></div><div class="progress"><div id="checkProgress"></div></div><div id="tasks" class="tasks"></div></div><div class="panel"><h2>Saved releases</h2><div id="allKits" class="items"></div></div></div></div>
+      </section>
+      <section class="view" data-page="templates" hidden>
+        <div class="section-title page-title"><div><span class="eyebrow">STYLE LIBRARY</span><h1>Video templates</h1><p>Choose a starting style, then upload your own music, cover art and clips in the video editor.</p></div><a class="secondary" href="app.html" data-leave>Blank video ↗</a></div>
+        <div class="template-grid" id="templateGrid"></div>
+        <p class="helper">Video presets set scene, motion, lyric style and color. Vertical and square video export require a paid Creator pass, as in the existing editor.</p>
+      </section>
+      <section class="view" data-page="poster" hidden>
+        <div class="section-title page-title"><div><span class="eyebrow">ARTWORK STUDIO</span><h1>Make your release visible.</h1><p>Design artwork in your browser using your own image or an original color treatment.</p></div><button class="primary" id="downloadPoster">Download PNG</button></div>
+        <div class="poster-layout"><div class="panel controls"><h2>Customize artwork</h2><label>Format<select id="posterFormat"></select></label><label>Design<select id="posterTheme"></select></label><label>Headline<input id="posterTitle" maxlength="120" placeholder="Uses your song title"></label><label>Subtitle<input id="posterSubtitle" maxlength="100" placeholder="Uses your artist name"></label>
+          <div class="color-row"><label>Accent<input id="posterAccent" type="color"></label><label>Background<input id="posterBackground" type="color"></label></div>
+          <label>Text position<select id="posterPosition"><option value="bottom">Bottom</option><option value="left">Left</option><option value="center">Center</option></select></label>
+          <label class="upload-label">Add a cover photo<input type="file" id="coverInput" accept="image/jpeg,image/png,image/webp"></label><button class="secondary" id="clearCover">Remove cover photo</button>
+          <p class="helper" id="coverStatus">No cover selected. Image upload is optional; use an image you have rights to.</p><button class="secondary" data-save>Save design to release</button></div>
+          <div class="panel preview-panel"><div class="panel-head"><h2>Live preview</h2><span class="state-dot" id="posterDimensions">1280 × 720</span></div><div class="canvas-area"><canvas id="posterCanvas" width="1280" height="720" aria-label="Your artwork preview"></canvas></div><p class="helper">Downloads are high-resolution PNG files at the selected dimensions. Your artwork uses your local image and the selected type treatment.</p></div>
+        </div>
+      </section>
+      <section class="view" data-page="marketing" hidden>
+        <div class="section-title page-title"><div><span class="eyebrow">RELEASE MARKETING</span><h1>Promote your song.</h1><p>Draft editable promotional copy from your own release details. Review before publishing.</p></div><button class="primary" id="downloadMarketing">Download kit</button></div>
+        <div class="panel marketing-head"><div><h2 id="marketingTitle">Your next release</h2><p id="marketingMeta">Enter your track details in My releases for personalized drafts.</p></div><div class="actions"><button class="secondary" data-view="releases">Edit song details</button><button class="primary" id="generateMarketing">Generate drafts</button></div></div>
+        <p class="helper">These are template-based suggestions, not live keyword research or predictions about views. Nothing is posted automatically.</p>
+        <div class="copy-grid" id="copyGrid"></div>
+        <div class="actions"><button class="secondary" data-save>Save edits to release</button></div>
+      </section>
+      <section class="view" data-page="brand" hidden>
+        <div class="section-title page-title"><div><span class="eyebrow">ARTIST IDENTITY</span><h1>Your brand kit.</h1><p>Save your name, colors and preferred artwork style for every future release.</p></div></div>
+        <div class="columns"><div class="panel controls"><h2>Artist profile</h2><label>Default artist name<input id="brandArtist" maxlength="120" placeholder="Artist or band"></label><label>Social handle<input id="brandHandle" maxlength="100" placeholder="@yourname"></label><label>Tagline<input id="brandTagline" maxlength="100" placeholder="Your sound, your identity"></label><label>Default art style<select id="brandTheme"></select></label><div class="color-row"><label>Accent<input id="brandAccent" type="color"></label><label>Background<input id="brandBackground" type="color"></label></div><div class="actions"><button class="primary" id="saveBrand">Save brand kit</button><button class="secondary" id="useBrand">Apply to current release</button></div><p class="helper">Brand settings are private and available on other devices after saving.</p></div><div class="panel brand-preview"><div class="sample-brand" id="brandSample"><span id="brandSampleHandle"></span><b id="brandSampleArtist">Your artist</b><small id="brandSampleTagline">Your music. Your visual identity.</small></div><div class="swatches"><div><i id="swatch1"></i><span id="swatch1Label"></span></div><div><i id="swatch2"></i><span id="swatch2Label"></span></div></div></div></div>
+      </section>
+      <footer class="bottom"><span>BeatViz Release Studio</span><span>Private by design · Made for independent artists</span></footer>
+    </main>
+  </div>
+</div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

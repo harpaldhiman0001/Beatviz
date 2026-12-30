@@ -2198,12 +2198,16 @@
 button.exp-btn.mp4{display:inline-flex;align-items:center;justify-content:center;gap:4px;cursor:pointer}
 button.exp-btn.mp4 .export-lock{font-size:9px;font-weight:800;letter-spacing:.01em;opacity:.92;white-space:nowrap}
 </style>
+<style>
+#authGate{display:none;position:fixed;inset:0;z-index:9999;background:#0b0b14;color:#f4f3ff;place-items:center;text-align:center;padding:24px}
+body[data-auth-pending] #authGate{display:grid} #authGate strong{font-size:31px} #authGate p{margin:14px 0;color:#b0afc4}#authGate a{color:#b6adff}
+.cloud-project-details{min-width:0;flex:1}.cloud-project-name{overflow-wrap:anywhere}.cloud-project-actions{flex-wrap:wrap}.cloud-project-actions button:disabled,.cloud-btn:disabled{opacity:.5;cursor:wait}
+</style>
 </head>
-<body>
+<body data-auth-pending>
+<div id="authGate" role="status"><div><strong>BeatViz</strong><p id="authGateMessage">Verifying your session…</p><a href="auth.html">Return to sign in</a></div></div>
 
     <header class="topbar" id="topbar">
-        <span id="buildTag" style="position:absolute;left:50%;transform:translateX(-50%);font:600 10px Inter,sans-serif;color:#a3a6b8;letter-spacing:.5px">AUDIO STOP + TIMELINE FIT</span>
-        <span id="buildTag2" style="position:absolute;left:50%;transform:translateX(-50%);font:600 10px Inter,sans-serif;color:#6c6f82;letter-spacing:.4px">BUILD 2026-09-08-1756</span>
         <div class="topbar-left">
             <div class="topbar-logo"><div class="mark">🎬</div>Beat<em>Viz</em></div>
             <div class="topbar-divider"></div>
@@ -2271,15 +2275,16 @@ button.exp-btn.mp4 .export-lock{font-size:9px;font-weight:800;letter-spacing:.01
 
                 <div class="sidebar-pane active" id="pane-upload">
                     <div>
-                        <div class="sec-head">Project File <span class="sec-badge">saves to your computer</span></div>
+                        <div class="sec-head">Projects</div>
                         <div class="project-io-row">
-                            <button class="save-btn" onclick="saveProjectToFile()">💾 Save Project</button>
-                            <button class="cloud-btn" type="button" onclick="saveProjectToCloud()">☁ Save Cloud</button>
-                            <button class="cloud-btn" type="button" onclick="openCloudProjects()">📁 My Projects</button>
-                            <button class="load-btn" onclick="document.getElementById('loadProjectIn').click()">📂 Load Project</button>
+                            <button class="save-btn" onclick="saveProjectToFile()">↓ Download project</button>
+                            <button class="cloud-btn" data-cloud-action type="button" onclick="saveProjectToCloud()">☁ Save to cloud</button>
+                            <button class="cloud-btn" data-cloud-action type="button" onclick="saveProjectToCloud({saveAs:true})">Save as copy</button>
+                            <button class="cloud-btn" data-cloud-action type="button" onclick="openCloudProjects()">My Projects</button>
+                            <button class="load-btn" onclick="document.getElementById('loadProjectIn').click()">Open project file</button>
                             <input type="file" id="loadProjectIn" accept=".json,.beatviz" style="display:none" onchange="loadProjectFromFile(event)">
                         </div>
-                        <div class="project-io-hint">Save downloads a project file — pick the folder yourself when your browser asks (e.g. Desktop). Load re-opens it later; you'll just re-attach your audio/video/image files since they stay on your device, then keep editing exactly where you left off.</div>
+                        <div class="project-io-hint" id="cloudStatus" aria-live="polite">Save to cloud to keep editing anywhere.</div>
                     </div>
                     <div>
                         <div class="sec-head">Audio Track <span class="sec-badge">MP3 · WAV</span></div>
@@ -2476,7 +2481,7 @@ button.exp-btn.mp4 .export-lock{font-size:9px;font-weight:800;letter-spacing:.01
                     </div>
                     <div>
                         <div class="sec-head">Camera</div>
-                        <div class="toggle-wrap"><div class="prop-label">Shake</div><button class="toggle" id="swShake" onclick="toggleSw('swShake','camShakeOn');this.classList.toggle('active')"></button></div>
+                        <div class="toggle-wrap"><div class="prop-label">Shake</div><button class="toggle" id="swShake" onclick="this.classList.toggle('active');toggleSw('swShake','camShakeOn')"></button></div>
                     </div>
                 </div>
             </div>
@@ -2603,8 +2608,8 @@ button.exp-btn.mp4 .export-lock{font-size:9px;font-weight:800;letter-spacing:.01
                 </div>
             </div>
             <div class="pw-acts">
-                <button class="pw-btn" id="payBtn" onclick="initiatePayment()">Get BeatViz Creator — ₹199/month</button>
-                <p class="pw-note2">Secure payment via Razorpay · GST invoice sent automatically</p>
+                <button class="pw-btn" id="payBtn" onclick="initiatePayment()">Get BeatViz Creator — ₹199 / 30 days</button>
+                <p class="pw-note2">Secure payment via Razorpay · 30-day Creator pass</p>
                 <button onclick="hidePaywall()" style="width:100%;padding:10px;border-radius:var(--radius-sm);border:1px solid var(--border);background:none;color:var(--text-3);cursor:pointer">Maybe later</button>
             </div>
         </div>
@@ -2612,110 +2617,73 @@ button.exp-btn.mp4 .export-lock{font-size:9px;font-weight:800;letter-spacing:.01
 
     <div class="toast" id="toast"></div>
     <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4"></script>
+<script src="beatviz-backend.js"></script>
 
     <script>
 
-        const SUPABASE_URL = 'https://gzagsueuedwwhbhifbbl.supabase.co';
-const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imd6YWdzdWV1ZWR3d2hiaGlmYmJsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODg5NDUzNzMsImV4cCI6MjEwNDUyMTM3M30.72jA2glg0Z_4LkzNi71TBtyg4y8wwuSYYYnK-QQ1aYg';
-
-
-
-        const CONFIG = { SCRIPTURL: "https://script.google.com/macros/s/AKfycbxmlAuS2sftPJIuplMd5Scrv2PinK2D-IMVDM2CfxAsuJr2RzM7Yy-Jhh-Inoe5ptQzOQ/exec",
-            RAZORPAYKEY: "rzp_live_TNjnMPpmLS7dJG" };
-        const token = localStorage.getItem('bvtoken');
-        const user = JSON.parse(localStorage.getItem('bvuser') || '{}');
-        let sub = JSON.parse(localStorage.getItem('bvsub') || '{"isActive":false,"expiresAt":null}');
-
-        if (!token) { location.href = 'auth.html'; } else {
-            document.getElementById('userName').textContent = user.name || user.email || 'User';
-            document.getElementById('userAvatar').textContent = (user.name || 'U')[0].toUpperCase();
-            updateSubPill();
-            callAPI({ action: 'checkStatus', token }).then(r => { if (r && r.success) { sub = r.subscription;
-                    localStorage.setItem('bvsub', JSON.stringify(sub));
-                    updateSubPill(); } }).catch(() => {});
+        let user={};
+        let sub=BeatViz.emptyStatus();
+        let statusRequest=null;
+        async function refreshEntitlement() {
+            if(!user.id)return false;
+            if(!statusRequest)statusRequest=BeatViz.status(user.id).then(value=>{sub=value;updateSubPill();return true;}).catch(()=>{sub=BeatViz.emptyStatus();updateSubPill();return false;}).finally(()=>{statusRequest=null;});
+            return statusRequest;
         }
-
-        function updateSubPill() {
-            const p = document.getElementById('subBadge');
-            if (!p) return;
-            if (sub.isActive) {
-                p.textContent = 'BeatViz Creator';
-                p.className = 'topbar-badge pro';
-            } else {
-                p.textContent = 'Creator plan required';
-                p.className = 'topbar-badge expired';
+        async function initAppSession() {
+            try {
+                const account=await BeatViz.currentUser();
+                if(!account?.email_confirmed_at){location.replace('auth.html');return;}
+                BeatViz.clearLegacySession();
+                user={id:account.id,email:account.email,name:account.user_metadata?.name||account.user_metadata?.full_name||account.email};
+                document.getElementById('userName').textContent=user.name||'User';
+                document.getElementById('userAvatar').textContent=(user.name||'U')[0].toUpperCase();
+                await refreshEntitlement();
+                document.body.removeAttribute('data-auth-pending');
+                drawIdle();
+                BeatViz.client.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT')location.replace('auth.html');});
+            }catch(error){
+                document.getElementById('authGateMessage').textContent='Could not verify your session. Check your connection and reload, or return to sign in.';
             }
         }
-
-        async function getCurrentUser() {
-  const { data, error } = await supabase.auth.getUser();
-
-  if (error || !data.user) {
-    toast('Please log in first.');
-    return null;
-  }
-
-  return data.user;
-}
-
-        function doLogout() { localStorage.clear();
-            location.href = 'auth.html'; }
-
-        function showPaywall() { document.getElementById('paywall').classList.add('show'); }
-
-        function hidePaywall() { document.getElementById('paywall').classList.remove('show'); }
-        document.getElementById('paywall').addEventListener('click', function(e) { if (e.target === this) hidePaywall(); });
-
-        async function callAPI(data) {
-            try {
-                const c = new AbortController();
-                const t = setTimeout(() => c.abort(), 15000);
-                const r = await fetch(CONFIG.SCRIPTURL, { method: 'POST', body: JSON.stringify(data), headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    signal: c.signal });
-                clearTimeout(t);
-                const text = await r.text();
-                if (!text) return { success: false, error: 'Empty response.' };
-                return JSON.parse(text);
-            } catch (e) { return null; }
+        function updateSubPill() {
+            const p=document.getElementById('subBadge');if(!p)return;
+            p.textContent=sub.isActive?'BeatViz Creator':sub.trialActive?'Trial · '+sub.trialDaysLeft+'d left':'Creator plan required';
+            p.className='topbar-badge '+(sub.isActive?'pro':sub.trialActive?'trial':'expired');
         }
-
+        async function doLogout() {
+            if(typeof cloudState!=='undefined'&&cloudState.busy){toast('Wait for the cloud save to finish.');return;}
+            if(typeof cloudState!=='undefined'&&(audioTracks.length||videoLayers.length||chars.length||lyrics.length||textLayers.length)&&!confirm('Sign out? Save any unsaved edits first.'))return;
+            const {error}=await BeatViz.client.auth.signOut();
+            if(error){toast(error.message);return;}
+            BeatViz.clearLegacySession();location.replace('auth.html');
+        }
+        function showPaywall(){document.getElementById('paywall').classList.add('show');}
+        function hidePaywall(){document.getElementById('paywall').classList.remove('show');}
+        document.getElementById('paywall').addEventListener('click',function(e){if(e.target===this)hidePaywall();});
         async function initiatePayment() {
-            const btn = document.getElementById('payBtn');
-            btn.disabled = true;
-            btn.textContent = 'Creating order…';
-            const or_ = await callAPI({ action: 'createOrder', token });
-            if (!or_ || !or_.success) { btn.disabled = false;
-                btn.textContent = 'Get BeatViz Creator — ₹199/month';
-                toast((or_ && or_.error) || 'Cannot reach server.'); return; }
-            btn.disabled = false;
-            btn.textContent = 'Get BeatViz Creator — ₹199/month';
-            if (typeof Razorpay === 'undefined') { toast('Razorpay failed to load.'); return; }
-            const options = { key: CONFIG.RAZORPAYKEY, amount: or_.amount, currency: 'INR', name: 'BeatViz',
-                order_id: or_.orderId, prefill: { name: user.name || '', email: user.email || '' }, theme: { color: '#6d5ef5' },
-                modal: { ondismiss: () => { btn.disabled = false;
-                        toast('Payment cancelled.'); } },
-                "payment.failed": (fr) => { btn.disabled = false;
-                    toast('Payment failed: ' + (fr.error.description || '')); },
-                handler: async (response) => {
-                    btn.disabled = true;
-                    btn.textContent = 'Verifying...';
-                    const vr = await callAPI({ action: 'verifyPayment', token, razorpay_payment_id: response
-                            .razorpay_payment_id, razorpay_order_id: response.razorpay_order_id,
-                        razorpay_signature: response.razorpay_signature });
-                    if (vr && vr.success) { sub = { isActive: true, trialActive: false, trialDaysLeft: 0,
-                            trialUsed: true, expiresAt: vr.expiresAt };
-                        localStorage.setItem('bvsub', JSON.stringify(sub));
-                        updateSubPill();
-                        hidePaywall();
-                        toast('Subscription active!'); } else { toast('Payment verification failed.');
-                        btn.disabled = false; }
-                }
-            };
-            try { new Razorpay(options).open(); } catch (e) { toast('Razorpay failed to load.');
-                btn.disabled = false; }
+            const btn=document.getElementById('payBtn'),label='Get BeatViz Creator — ₹199 / 30 days';
+            btn.disabled=true;btn.textContent='Creating order…';
+            try{
+                if(typeof Razorpay==='undefined')throw new Error('Razorpay could not load. Try again.');
+                const order=await BeatViz.payment({action:'createOrder'});
+                const checkout=new Razorpay({key:order.keyId,amount:order.amount,currency:order.currency,name:'BeatViz',
+                    order_id:order.orderId,prefill:{name:user.name||'',email:user.email||''},theme:{color:'#6d5ef5'},
+                    modal:{ondismiss:()=>{btn.disabled=false;btn.textContent=label;}},
+                    handler:async response=>{
+                        btn.textContent='Verifying payment…';
+                        try{
+                            await BeatViz.payment({action:'verifyPayment',...response});
+                            await refreshEntitlement();hidePaywall();toast('Payment verified. Your Creator pass is active.');
+                        }catch(error){toast(error.message+' If you were charged, do not pay again; contact support@beatviz.in.');}
+                        finally{btn.disabled=false;btn.textContent=label;}
+                    }});
+                checkout.on('payment.failed',()=>{toast('Payment failed. Check your payment status before retrying.');});
+                checkout.open();return;
+            }catch(error){toast(error.message);}
+            btn.disabled=false;btn.textContent=label;
         }
-
+        function escapeHtml(value){return String(value??'').replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));}
         function toast(m) {
             const t = document.getElementById('toast');
             t.textContent = m;
@@ -3017,83 +2985,6 @@ async function startAudioFrom(offset = 0) {
             drawIdle();
         }
 
-        let activeCloudProjectId = null;
-
-async function saveProjectToCloud() {
-  const {
-    data: { user },
-    error: authError
-  } = await supabase.auth.getUser();
-
-  if (authError || !user) {
-    alert('Please log in before saving a cloud project.');
-    return;
-  }
-
-  const projectPayload = {
-    lyrics,
-    textLayers,
-    videoSegments,
-    imgSegments,
-    audioSegments,
-    textSegments,
-
-    style,
-    lyricsStyle,
-    danceMode,
-    camShakeOn,
-
-    aspectRatio: currentAR,
-    exportQuality,
-
-    activeEffects: [...activeFX]
-  };
-
-  const projectName = prompt(
-    'Project name:',
-    document.title.includes('Untitled') ? 'Untitled project' : 'My BeatViz Creatorject'
-  );
-
-  if (!projectName) return;
-
-  const projectRow = {
-    user_id: user.id,
-    name: projectName,
-    status: 'draft',
-    aspect_ratio: currentAR,
-    export_quality: exportQuality,
-    project_data: projectPayload
-  };
-
-  let response;
-
-  if (activeCloudProjectId) {
-    response = await supabase
-      .from('projects')
-      .update(projectRow)
-      .eq('id', activeCloudProjectId)
-      .select()
-      .single();
-  } else {
-    response = await supabase
-      .from('projects')
-      .insert(projectRow)
-      .select()
-      .single();
-  }
-
-  const { data, error } = response;
-
-  if (error) {
-    console.error(error);
-    alert('Could not save project: ' + error.message);
-    return;
-  }
-
-  activeCloudProjectId = data.id;
-  alert('Project saved to your cloud projects.');
-}
-
         function setQuality(q, btn) {
             if (q !== 'hd' && !sub.isActive) { toast('Full HD / Ultra HD are Pro features.');
                 showPaywall(); return; }
@@ -3358,7 +3249,7 @@ function toggleLayerVisibility() {
             el.innerHTML = layerStack.slice().reverse().map((l) => {
                 const isSel = selectedLayer && selectedLayer.type === l.type && selectedLayer.refIdx === l.refIdx;
                 const hidden = isLayerHidden(l);
-                return `<div class="track-item ${isSel?'selected':''} ${hidden?'hidden-layer':''}" onclick='selectLayer(${JSON.stringify(l)})' style="cursor:pointer"><span style="flex:1">${layerLabel(l)}${hidden?' (hidden)':''}</span></div>`;
+                return `<div class="track-item ${isSel?'selected':''} ${hidden?'hidden-layer':''}" onclick='selectLayer(${JSON.stringify(l)})' style="cursor:pointer"><span style="flex:1">${escapeHtml(layerLabel(l))}${hidden?' (hidden)':''}</span></div>`;
             }).join('');
         }
 
@@ -4086,7 +3977,7 @@ function fitImageIndexToFull(idx) {
 
         function renderAudioTrackList() {
             document.getElementById('audioTrackList').innerHTML = audioTracks.map((t, i) => `
-                    <div class="track-item"><span style="flex:1;overflow:hidden;text-overflow:ellipsis">${t.name}</span><span>${fmt(t.buffer.duration)}</span>
+                    <div class="track-item"><span style="flex:1;overflow:hidden;text-overflow:ellipsis">${escapeHtml(t.name)}</span><span>${fmt(t.buffer.duration)}</span>
                     <input type="range" class="vol-slider" min="0" max="100" value="${Math.round((t.volume||1)*100)}" oninput="setTrackVolume(${i},this.value)">
                     <button onclick="removeAudioTrack(${i})">✕</button></div>`).join('');
         }
@@ -4150,7 +4041,7 @@ function fitImageIndexToFull(idx) {
             document.getElementById('videoLayerList').innerHTML = videoLayers.map((v, i) => {
                 const isSel = selectedLayer && selectedLayer.type === 'video' && selectedLayer.refIdx === i;
                 return `<div class="track-item ${isSel?'selected':''} ${v.hidden?'hidden-layer':''}" onclick="selectLayer({type:'video',refIdx:${i}})">
-                        <span style="flex:1;overflow:hidden;text-overflow:ellipsis">🎬 ${v.name}</span>
+                        <span style="flex:1;overflow:hidden;text-overflow:ellipsis">🎬 ${escapeHtml(v.name)}</span>
                         <button title="Toggle this clip's original audio in the export" onclick="event.stopPropagation();toggleVideoAudio(${i})" style="color:${v.audioEnabled?'#2ecc8f':'inherit'}">${v.audioEnabled?'🔊':'🔇'}</button>
                         <button onclick="event.stopPropagation();videoLayers[${i}].hidden=!videoLayers[${i}].hidden;renderVideoLayerList();drawIdle()">${v.hidden?'🚫':'👁'}</button>
                         <button onclick="event.stopPropagation();removeVideoLayer(${i})">✕</button></div>`;
@@ -4200,7 +4091,7 @@ function fitImageIndexToFull(idx) {
                 return; }
             el.innerHTML = textLayers.map((t, i) => {
                 const isSel = selectedLayer && selectedLayer.type === 'text' && selectedLayer.refIdx === i;
-                return `<div class="text-layer-item ${isSel?'selected':''}" onclick="selectLayer({type:'text',refIdx:${i}})">${(t.content && t.content.length) ? t.content : '(empty)'}</div>`;
+                return `<div class="text-layer-item ${isSel?'selected':''}" onclick="selectLayer({type:'text',refIdx:${i}})">${escapeHtml(t.content || '(empty)')}</div>`;
             }).join('');
             const wrap = document.getElementById('textPropsWrap');
             if (selectedLayer && selectedLayer.type === 'text') {
@@ -4264,7 +4155,8 @@ function fitImageIndexToFull(idx) {
                 formatVersion: 2,
                 appName: 'BeatViz',
                 savedAt: new Date().toISOString(),
-                settings: { style: style_, lyricsStyle, danceMode, camShakeOn, aspectRatio: currentAR, exportQuality },
+                settings: { style: style_, lyricsStyle, danceMode, camShakeOn, aspectRatio: currentAR, exportQuality, lyricColor:document.getElementById('lyricColor').value, lyricSize:document.getElementById('sLyricSz').value, lyricPos:document.getElementById('lyricPos').value },
+                activeEffects:Array.from(activeFX), layerStack:layerStack.map(({type,refIdx})=>({type,refIdx})),
                 lyrics: lyrics.map(l => ({ time: l.time, endTime: l.endTime, text: l.text, hidden: !!l.hidden })),
                 textLayers: textLayers.map(t => ({ content: t.content, font: t.font, color: t.color, size: t.size,
                     bold: !!t.bold, shadow: t.shadow !== false, opacity: t.opacity ?? 1, hidden: !!t.hidden,
@@ -4367,12 +4259,7 @@ function fitImageIndexToFull(idx) {
         }
 
         async function addImageLayerFromFile(file) {
-            const dataUrl = await new Promise((resolve, reject) => {
-                const reader = new FileReader();
-                reader.onerror = () => reject(new Error(`Could not read image: ${file.name}`));
-                reader.onload = () => resolve(reader.result);
-                reader.readAsDataURL(file);
-            });
+            const dataUrl = URL.createObjectURL(file);
             const img = await new Promise((resolve, reject) => {
                 const image = new Image();
                 image.onload = () => resolve(image);
@@ -4386,12 +4273,16 @@ function fitImageIndexToFull(idx) {
         }
 
         function resetProjectForLoad() {
+            if(typeof detachCloudProject==='function')detachCloudProject();
+            activeFX.clear();selectedLyricIdx=-1;
             stopAllAudio(true);
             videoLayers.forEach(v => { try { v.el?.pause(); } catch (e) {} try { if (v.url) URL.revokeObjectURL(v.url); } catch (e) {} });
+            chars.forEach(c=>{if(c.url?.startsWith('blob:'))URL.revokeObjectURL(c.url);});
             chars = []; videoLayers = []; audioTracks = []; textLayers = []; lyrics = [];
             imgSegments = []; videoSegments = []; audioSegments = []; textSegments = [];
             audioBuffer = null; audioDuration = 0; pvOffset = 0;
             layerStack = []; selectedLayer = null;
+            document.getElementById('audioName').textContent='Drop your track here';
             selectLayer(null);
         }
 
@@ -4403,14 +4294,22 @@ function fitImageIndexToFull(idx) {
             lyrics = (data.lyrics || []).map(l => ({ time: l.time, endTime: l.endTime, text: l.text, hidden: !!l.hidden,
                 ds: { beatCount: 0, jumpAmt: 0, spinAng: 0, spinDir: 1, phase: Math.random() * Math.PI * 2 } }));
 
-            if (data.settings) {
-                const settings = data.settings;
-                if (settings.style) pickStyle(settings.style, document.querySelector(`[data-style="${settings.style}"]`));
-                if (settings.lyricsStyle) pickLS(settings.lyricsStyle, document.querySelector(`[data-ls="${settings.lyricsStyle}"]`));
-                if (settings.danceMode) pickDance(settings.danceMode, document.querySelector(`[data-dm="${settings.danceMode}"]`));
-                if (settings.aspectRatio) setAspectRatio(settings.aspectRatio, document.querySelector(`[data-ar="${settings.aspectRatio}"]`));
-                if (settings.exportQuality) setQuality(settings.exportQuality, document.querySelector(`[data-q="${settings.exportQuality}"]`));
-            }
+            const settings=data.settings||{};
+            function option(attr,value){return Array.from(document.querySelectorAll('['+attr+']')).find(el=>el.getAttribute(attr)===value);}
+            pickStyle(option('data-style',settings.style)?settings.style:'none',option('data-style',settings.style));
+            pickLS(option('data-ls',settings.lyricsStyle)?settings.lyricsStyle:'none',option('data-ls',settings.lyricsStyle));
+            pickDance(option('data-dm',settings.danceMode)?settings.danceMode:'none',option('data-dm',settings.danceMode));
+            const ar=Object.hasOwn(AR_SIZES,settings.aspectRatio)?settings.aspectRatio:'16:9';
+            currentAR=ar;canvas.width=AR_SIZES[ar].w;canvas.height=AR_SIZES[ar].h;W=canvas.width;H=canvas.height;
+            document.querySelectorAll('[data-ar]').forEach(b=>b.classList.toggle('active',b.dataset.ar===ar));
+            exportQuality=Object.hasOwn(Q_MULT,settings.exportQuality)?settings.exportQuality:'hd';
+            document.querySelectorAll('[data-q]').forEach(b=>b.classList.toggle('active',b.dataset.q===exportQuality));
+            updateQualityLabel();
+            camShakeOn=!!settings.camShakeOn;document.getElementById('swShake').classList.toggle('active',camShakeOn);
+            for(const [id,value] of [['lyricColor',settings.lyricColor],['sLyricSz',settings.lyricSize],['lyricPos',settings.lyricPos]])if(value!=null)document.getElementById(id).value=value;
+            activeFX=new Set((Array.isArray(data.activeEffects)?data.activeEffects:[]).filter(x=>['glow','grain','vignette'].includes(x)));
+            document.querySelectorAll('[data-fx]').forEach(b=>b.classList.toggle('active',activeFX.has(b.dataset.fx)));
+            layerStack=(Array.isArray(data.layerStack)?data.layerStack:[]).filter(x=>['img','video','text'].includes(x.type)&&Number.isInteger(x.refIdx)&&x.refIdx>=0).map(({type,refIdx})=>({type,refIdx}));
             rebuildLayerStack();
             renderAudioTrackList(); renderVideoLayerList(); renderCG(); renderTextLayerList(); renderLyrics();
             checkReady();
@@ -4433,10 +4332,17 @@ function fitImageIndexToFull(idx) {
             const data = JSON.parse(await projectEntry.async('text'));
             if (!data || data.appName !== 'BeatViz' || Number(data.formatVersion) < 2) throw new Error('This is not a valid self-contained BeatViz project.');
 
+            await restoreProjectFromMedia(data,entry=>bvFileFromZip(zip,entry.path,entry.name,entry.type));
+            toast('Project loaded with all audio, videos, and images.');
+        }
+
+        async function restoreProjectFromMedia(data,getFile) {
             resetProjectForLoad();
             for (const track of data.audioTracks || []) {
-                const mediaFile = await bvFileFromZip(zip, track.path, track.name, track.type);
+                const mediaFile = await getFile(track);
+                const before=audioTracks.length;
                 await addAudioTrack(mediaFile);
+                if(audioTracks.length===before)throw new Error('Could not decode '+track.name);
                 const current = audioTracks[audioTracks.length - 1];
                 current.volume = track.volume ?? 1; current.muted = !!track.muted;
             }
@@ -4444,7 +4350,7 @@ function fitImageIndexToFull(idx) {
             if (data.audioDuration) audioDuration = data.audioDuration;
 
             for (const layer of data.videos || []) {
-                const mediaFile = await bvFileFromZip(zip, layer.path, layer.name, layer.type);
+                const mediaFile = await getFile(layer);
                 await addVideoLayer(mediaFile);
                 Object.assign(videoLayers[videoLayers.length - 1], { px: layer.px, py: layer.py, pw: layer.pw, ph: layer.ph,
                     opacity: layer.opacity ?? 1, hidden: !!layer.hidden, audioEnabled: !!layer.audioEnabled });
@@ -4452,14 +4358,13 @@ function fitImageIndexToFull(idx) {
             videoSegments = (data.videoSegments || []).map(x => ({ ...x }));
 
             for (const layer of data.images || []) {
-                const mediaFile = await bvFileFromZip(zip, layer.path, layer.name, layer.type);
+                const mediaFile = await getFile(layer);
                 await addImageLayerFromFile(mediaFile);
                 Object.assign(chars[chars.length - 1], { px: layer.px, py: layer.py, pw: layer.pw, ph: layer.ph,
                     opacity: layer.opacity ?? 1, hidden: !!layer.hidden, userPlaced: !!layer.userPlaced });
             }
             imgSegments = (data.imgSegments || []).map(x => ({ ...x }));
             restoreProjectEditorState(data);
-            toast('Project loaded with all audio, videos, and images.');
         }
 
         function openReattachFlow(data) {
@@ -4477,7 +4382,7 @@ function fitImageIndexToFull(idx) {
             else el.innerHTML = reattachSlots.map((slot, i) => {
                 const icon = slot.kind === 'audio' ? '🎵' : slot.kind === 'video' ? '🎬' : '🖼';
                 const matched = !!slot.file;
-                return `<div class="ra-item ${matched ? 'matched' : ''}"><span class="ra-icon">${icon}</span><div class="ra-info"><div class="ra-name">${slot.fingerprint?.name || 'Unknown file'}</div><div class="ra-status ${matched ? 'done' : ''}">${matched ? '✓ Attached' : 'Not attached yet'}</div></div><button onclick="pickReattachFile(${i})">${matched ? 'Change' : 'Choose file'}</button></div>`;
+                return `<div class="ra-item ${matched ? 'matched' : ''}"><span class="ra-icon">${icon}</span><div class="ra-info"><div class="ra-name">${escapeHtml(slot.fingerprint?.name || 'Unknown file')}</div><div class="ra-status ${matched ? 'done' : ''}">${matched ? '✓ Attached' : 'Not attached yet'}</div></div><button onclick="pickReattachFile(${i})">${matched ? 'Change' : 'Choose file'}</button></div>`;
             }).join('');
             updateReattachContinueBtn();
         }
@@ -4659,7 +4564,7 @@ function fitImageIndexToFull(idx) {
                 const isPh = (l.isPlaceholder || l.text === '');
                 return `<div class="lyric-row ${isSel?'active':''}" onclick="selectLyric(${i})">
                         <span class="lr-time">${fmt(l.time)}</span>
-                        <input type="text" class="lr-text ${isPh?'empty-text':''}" value="${(l.text||'').replace(/"/g,'&quot;')}" placeholder="(type this line)" onclick="event.stopPropagation()" onchange="saveLyricInlineText(${i},this.value)" onkeydown="if(event.key==='Enter')this.blur()">
+                        <input type="text" class="lr-text ${isPh?'empty-text':''}" value="${escapeHtml(l.text||'')}" placeholder="(type this line)" onclick="event.stopPropagation()" onchange="saveLyricInlineText(${i},this.value)" onkeydown="if(event.key==='Enter')this.blur()">
                         <button class="lr-del" onclick="event.stopPropagation();deleteLyric(${i})">✕</button>
                     </div>`;
             }).join('');
@@ -5468,6 +5373,10 @@ async function handleGenerate() {
         return;
     }
 
+    if(!await refreshEntitlement()){toast('Unable to verify your plan. Please try again.');return;}
+    if(!sub.isActive&&!sub.trialActive){showPaywall();return;}
+    if(!sub.isActive&&(currentAR!=='16:9'||exportQuality!=='hd')){toast('Creator plan required for this export resolution.');showPaywall();return;}
+
     chunks = [];
     recordedBlob = null;
     // FIXED: use classList, not inline style — must match how finalize() shows them
@@ -5603,24 +5512,10 @@ function finalize() {
     document.getElementById('readyLbl').classList.add('show');
     toast('Video ready! Download below.');
 
-    if (!sub.isActive && sub.trialActive) {
-        const prev = parseInt(localStorage.getItem('bvtrialvids') || '0', 10);
-        localStorage.setItem('bvtrialvids', prev + 1);
-    }
+
 }
 
-async function canExportMp4() {
-    if (sub && sub.isActive === true) return true;
-    try {
-        const result = await callAPI({ action: 'checkStatus', token });
-        if (result && result.success && result.subscription) {
-            sub = result.subscription;
-            localStorage.setItem('bvsub', JSON.stringify(sub));
-            updateSubPill();
-        }
-    } catch (error) {}
-    return !!(sub && sub.isActive === true);
-}
+async function canExportMp4(){return (await refreshEntitlement()) && sub.isActive;}
 
 async function exportMP4() {
     const allowed = await canExportMp4();
@@ -5783,122 +5678,9 @@ async function exportMP4() {
             },true);
         })();
 
-        // ============================================================
-        // SUPABASE CLOUD PROJECTS
-        // Replace only these two values with Settings > API values.
-        // Use the browser-safe publishable / anon key. Never use service_role here.
-        // ============================================================
-        const SUPABASE_BUCKET = 'beatviz-media';
-
-
-        function cloudConfigured() {
-            return SUPABASE_URL.startsWith('https://') &&
-                   !SUPABASE_URL.includes('PASTE_YOUR') &&
-                   !SUPABASE_ANON_KEY.includes('PASTE_YOUR');
-        }
-        function getCloudClient() {
-            if (!cloudConfigured()) {
-                toast('Add your Supabase URL and anon/publishable key first.');
-                return null;
-            }
-            if (!window.supabase) { toast('Supabase library did not load. Check your internet connection.'); return null; }
-            if (!cloudSupabase) cloudSupabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-            return cloudSupabase;
-        }
-        async function cloudUser() {
-            const sb = getCloudClient();
-            if (!sb) return null;
-            const { data, error } = await sb.auth.getUser();
-            if (error || !data.user) {
-                toast('Please sign in through Supabase before using Cloud Projects.');
-                return null;
-            }
-            return data.user;
-        }
-        function cloudProjectState() {
-            return {
-                lyrics: JSON.parse(JSON.stringify(lyrics || [])),
-                textLayers: JSON.parse(JSON.stringify(textLayers || [])),
-                videoSegments: JSON.parse(JSON.stringify(videoSegments || [])),
-                imgSegments: JSON.parse(JSON.stringify(imgSegments || [])),
-                audioSegments: JSON.parse(JSON.stringify(audioSegments || [])),
-                textSegments: JSON.parse(JSON.stringify(textSegments || [])),
-                layerStack: JSON.parse(JSON.stringify(layerStack || [])),
-                style, lyricsStyle, danceMode, camShakeOn,
-                activeEffects: Array.from(activeFX || []),
-                currentAR, exportQuality
-            };
-        }
-        function safeCloudName(name) {
-            return String(name || 'file').toLowerCase().replace(/[^a-z0-9._-]/g, '-').replace(/-+/g, '-');
-        }
-        async function uploadCloudAsset(projectId, user, file, assetType, order) {
-            const sb = getCloudClient();
-            if (!file) return null;
-            const name = Date.now() + '-' + crypto.randomUUID() + '-' + safeCloudName(file.name);
-            const storagePath = user.id + '/projects/' + projectId + '/' + assetType + '/' + name;
-            const { error: uploadError } = await sb.storage.from(SUPABASE_BUCKET).upload(storagePath, file, { contentType:file.type, upsert:false });
-            if (uploadError) throw uploadError;
-            const { data, error } = await sb.from('project_assets').insert({ project_id:projectId, user_id:user.id, asset_type:assetType, file_name:file.name, storage_path:storagePath, mime_type:file.type, file_size:file.size, sort_order:order || 0 }).select().single();
-            if (error) { await sb.storage.from(SUPABASE_BUCKET).remove([storagePath]); throw error; }
-            return data;
-        }
-        async function saveProjectToCloud() {
-            const sb = getCloudClient(), user = await cloudUser();
-            if (!sb || !user) return;
-            const inputName = prompt('Cloud project name:', activeCloudProjectId ? 'BeatViz Creatorject' : 'Untitled project');
-            if (!inputName) return;
-            const row = { user_id:user.id, name:inputName.trim(), status:'draft', aspect_ratio:currentAR, export_quality:exportQuality, project_data:cloudProjectState() };
-            let data, error;
-            if (activeCloudProjectId) ({data,error} = await sb.from('projects').update(row).eq('id',activeCloudProjectId).select().single());
-            else ({data,error} = await sb.from('projects').insert(row).select().single());
-            if (error) { console.error(error); toast('Cloud save failed: ' + error.message); return; }
-            activeCloudProjectId = data.id;
-            toast('Project saved to cloud');
-        }
-        async function openCloudProjects() {
-            const sb = getCloudClient(), user = await cloudUser();
-            if (!sb || !user) return;
-            document.getElementById('cloudProjectsModal').classList.add('show');
-            const list = document.getElementById('cloudProjectsList');
-            list.innerHTML='<div class="cloud-empty">Loading projects…</div>';
-            const {data,error} = await sb.from('projects').select('id,name,status,aspect_ratio,export_quality,updated_at,created_at').eq('user_id',user.id).is('deleted_at',null).order('updated_at',{ascending:false});
-            if(error){list.innerHTML='<div class="cloud-empty">Could not load projects: '+escapeHtml(error.message)+'</div>';return;}
-            if(!data.length){list.innerHTML='<div class="cloud-empty">No cloud projects yet. Build a project and press ☁ Save Cloud.</div>';return;}
-            list.innerHTML=data.map(p=>'<div class="cloud-project-card"><div><div class="cloud-project-name">'+escapeHtml(p.name)+'</div><div class="cloud-project-meta">'+escapeHtml(p.status)+' · '+escapeHtml(p.aspect_ratio)+' · Updated '+new Date(p.updated_at).toLocaleString()+'</div></div><div class="cloud-project-actions"><button class="cloud-open-btn" onclick="loadCloudProject(\''+p.id+'\')">Open</button><button class="cloud-delete-btn" onclick="deleteCloudProject(\''+p.id+'\')">Delete</button></div></div>').join('');
-        }
-        function closeCloudProjects(){document.getElementById('cloudProjectsModal').classList.remove('show');}
-        function escapeHtml(v){return String(v||'').replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));}
-        async function loadCloudProject(projectId) {
-            const sb=getCloudClient(), user=await cloudUser(); if(!sb||!user)return;
-            const {data,error}=await sb.from('projects').select('*').eq('id',projectId).eq('user_id',user.id).single();
-            if(error){toast('Could not open project: '+error.message);return;}
-            const p=data.project_data || {};
-            lyrics.splice(0,lyrics.length,...(p.lyrics||[]));
-            textLayers.splice(0,textLayers.length,...(p.textLayers||[]));
-            videoSegments.splice(0,videoSegments.length,...(p.videoSegments||[]));
-            imgSegments.splice(0,imgSegments.length,...(p.imgSegments||[]));
-            audioSegments.splice(0,audioSegments.length,...(p.audioSegments||[]));
-            textSegments.splice(0,textSegments.length,...(p.textSegments||[]));
-            layerStack.splice(0,layerStack.length,...(p.layerStack||[]));
-            style=p.style || 'none'; lyricsStyle=p.lyricsStyle || 'none'; danceMode=p.danceMode || 'none'; camShakeOn=!!p.camShakeOn;
-            activeFX.clear(); (p.activeEffects||[]).forEach(x=>activeFX.add(x));
-            if(p.currentAR) setAspectRatio(p.currentAR); if(p.exportQuality) setQuality(p.exportQuality);
-            activeCloudProjectId=data.id; selectedLyricIdx=-1; renderLyrics(); rebuildLayerStack(); drawIdle(); TL.draw(pvOffset); closeCloudProjects(); toast('Cloud project opened. Re-attach original media to preview/export.');
-        }
-        async function deleteCloudProject(projectId) {
-            if(!confirm('Delete this cloud project? Its editable timeline data will be removed.'))return;
-            const sb=getCloudClient(), user=await cloudUser();if(!sb||!user)return;
-            const {data:assets,error:assetError}=await sb.from('project_assets').select('storage_path').eq('project_id',projectId).eq('user_id',user.id);
-            if(assetError){toast('Could not read project assets: '+assetError.message);return;}
-            const paths=(assets||[]).map(a=>a.storage_path); if(paths.length){const {error}=await sb.storage.from(SUPABASE_BUCKET).remove(paths);if(error){toast('Could not delete media: '+error.message);return;}}
-            const {error}=await sb.from('projects').delete().eq('id',projectId).eq('user_id',user.id);if(error){toast('Could not delete project: '+error.message);return;}
-            if(activeCloudProjectId===projectId)activeCloudProjectId=null;toast('Cloud project deleted');openCloudProjects();
-        }
-        document.getElementById('cloudProjectsModal').addEventListener('click',e=>{if(e.target===e.currentTarget)closeCloudProjects();});
         drawIdle();
     </script>
-    <!-- Apply this patch to the end of beatviz.html, immediately before </body>. It adds lyric creation by right-click, paused-playhead seeking by left-click, and fixes effects rendering. -->
+
 <script>
 (() => {
   const oldOnDown = TL.onDown.bind(TL);
@@ -6029,5 +5811,7 @@ async function exportMP4() {
   }
 })();
 </script>
+<script src="beatviz-projects.js"></script>
+<script>initAppSession();</script>
 </body>
 </html>

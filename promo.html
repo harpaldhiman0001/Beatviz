@@ -317,7 +317,7 @@ h1 span{background:linear-gradient(135deg,#ec4899,#7c3aed,#06b6d4);-webkit-backg
   <div class="paywall-card">
     <div class="paywall-icon">🎬</div>
     <div class="paywall-title">Your Free Video is Ready!</div>
-    <p class="paywall-sub">You've used your 1 free promo video. Upgrade to BeatViz Pro to create unlimited beat-sync promo videos for your business.</p>
+    <p class="paywall-sub">You've used your 1 free promo video. Upgrade to BeatViz Creator to create unlimited beat-sync promo videos for your business.</p>
     <ul class="paywall-features">
       <li>Unlimited promo videos — download anytime</li>
       <li>Unlimited music videos from your songs</li>
@@ -326,15 +326,15 @@ h1 span{background:linear-gradient(135deg,#ec4899,#7c3aed,#06b6d4);-webkit-backg
       <li>Priority support within 24 hours</li>
     </ul>
     <div class="paywall-price">
-      <div class="amount">₹625<span style="font-size:18px;font-weight:500">/mo</span></div>
-      <div class="period">BeatViz Pro — cancel anytime</div>
-      <div class="gst">Inclusive of 18% GST</div>
+      <div class="amount">₹199<span style="font-size:18px;font-weight:500"> / 30 days</span></div>
+      <div class="period">BeatViz Creator — one-time pass</div>
+      <div class="gst">No automatic renewal</div>
     </div>
     <div class="paywall-btns">
-      <button class="pw-btn pw-btn-primary" onclick="goToPricing()">🚀 Get BeatViz Pro</button>
+      <button class="pw-btn pw-btn-primary" onclick="goToPricing()">🚀 Get BeatViz Creator</button>
       <button class="pw-btn pw-btn-login" onclick="goToLogin()">Already a member? Log in</button>
     </div>
-    <p class="paywall-free-note">First month free when you sign up today · No card required for trial</p>
+    <p class="paywall-free-note">New members: 7-day free trial · No card required for trial</p>
   </div>
 </div>
 
@@ -983,8 +983,8 @@ function hidePaywall() {
   document.body.style.overflow = '';
 }
 
-window.goToPricing = () => { window.location.href = '/auth.html?mode=register&plan=pro'; };
-window.goToLogin   = () => { window.location.href = '/auth.html?mode=login&redirect=promo-video-maker.html'; };
+window.goToPricing = () => { window.location.href = '/auth.html?mode=signup'; };
+window.goToLogin   = () => { window.location.href = '/auth.html?mode=login'; };
 
 // Recheck authenticated entitlement before recording; anonymous demo limit stays local.
 const originalStartRecord=startRecord;

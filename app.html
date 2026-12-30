@@ -4231,6 +4231,7 @@ function fitImageIndexToFull(idx) {
         async function loadProjectFromFile(e) {
             const file = e.target.files[0];
             if (!file) return;
+            cancelProjectLoad();
             try {
                 const isEmbedded = file.name.toLowerCase().endsWith('.beatviz') || file.type === 'application/zip';
                 if (isEmbedded) await loadEmbeddedProject(file);
@@ -4397,27 +4398,29 @@ function fitImageIndexToFull(idx) {
         }
 
         function updateReattachContinueBtn() { document.getElementById('raContinueBtn').disabled = !reattachSlots.every(slot => !!slot.file); }
-        function cancelProjectLoad() { pendingProjectData = null; reattachSlots = []; document.getElementById('reattachOverlay').classList.remove('show'); }
+        function cancelProjectLoad() { if(typeof cancelLegacyCloudRestore==='function')cancelLegacyCloudRestore(); pendingProjectData = null; reattachSlots = []; document.getElementById('reattachOverlay').classList.remove('show'); }
 
         async function finishProjectLoad() {
             const data = pendingProjectData;
-            if (!data) return;
-            document.getElementById('reattachOverlay').classList.remove('show');
+            if (!data || !reattachSlots.every(slot => !!slot.file)) return;
+            const button=document.getElementById('raContinueBtn');
+            const attached=new Map();
+            for (const slot of reattachSlots) {
+                const entries=slot.kind==='audio'?data.audioTracks:slot.kind==='video'?data.videos:data.images;
+                attached.set(entries[slot.idx],slot.file);
+            }
+            button.disabled=true;
             toast('Loading legacy project…');
-            resetProjectForLoad();
-            for (const slot of reattachSlots.filter(x => x.kind === 'audio')) await addAudioTrack(slot.file);
-            (data.audioTracks || []).forEach((t, i) => { if (audioTracks[i]) { audioTracks[i].volume = t.volume ?? 1; audioTracks[i].muted = !!t.muted; } });
-            audioSegments = (data.audioSegments || []).map(x => ({ ...x }));
-            if (data.audioDuration) audioDuration = data.audioDuration;
-            for (const slot of reattachSlots.filter(x => x.kind === 'video')) await addVideoLayer(slot.file);
-            (data.videos || []).forEach((v, i) => { if (videoLayers[i]) Object.assign(videoLayers[i], { px:v.px, py:v.py, pw:v.pw, ph:v.ph, opacity:v.opacity ?? 1, hidden:!!v.hidden, audioEnabled:!!v.audioEnabled }); });
-            videoSegments = (data.videoSegments || []).map(x => ({ ...x }));
-            for (const slot of reattachSlots.filter(x => x.kind === 'image')) await addImageLayerFromFile(slot.file);
-            (data.images || []).forEach((im, i) => { if (chars[i]) Object.assign(chars[i], { px:im.px, py:im.py, pw:im.pw, ph:im.ph, opacity:im.opacity ?? 1, hidden:!!im.hidden, userPlaced:!!im.userPlaced }); });
-            imgSegments = (data.imgSegments || []).map(x => ({ ...x }));
-            restoreProjectEditorState(data);
-            pendingProjectData = null; reattachSlots = [];
-            toast('Legacy project loaded — future saves will include all media.');
+            try {
+                await restoreProjectFromMedia(data,entry=>Promise.resolve(attached.get(entry)));
+                if(typeof completeLegacyCloudRestore==='function')completeLegacyCloudRestore();
+                pendingProjectData=null; reattachSlots=[];
+                document.getElementById('reattachOverlay').classList.remove('show');
+                toast('Legacy project loaded — future saves will include all media.');
+            } catch(error) {
+                toast(error.message || 'Could not restore media. Check the attached files.');
+                button.disabled=false;
+            }
         }
 
         function quickAddLyric() {

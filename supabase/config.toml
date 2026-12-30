@@ -3,7 +3,7 @@ project_id = "ydzvhfyadcnzcckcweku"
 [functions.beatviz-payments]
 verify_jwt = false # Handler verifies Supabase JWT or Razorpay webhook HMAC itself.
 
-# Email worker verifies a server-only secret. Do not deploy/schedule it until
-# the owner authorizes the configured delivery provider and sets credentials.
+# Email worker verifies a server-only secret. Configure the approved
+# Resend credentials and verified sender before scheduling it.
 [functions.beatviz-email-worker]
 verify_jwt = false

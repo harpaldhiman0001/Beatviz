@@ -4,6 +4,7 @@
 const cloudBucket = 'beatviz-media';
 const cloudTable = 'bv_projects';
 const cloudState = { id:null, name:null, revision:null, signature:null, busy:false, conflict:false };
+let pendingLegacyCloudProject = null;
 let mediaLocations = new WeakMap();
 const fileIdentities = new WeakMap();
 const cloudClient = BeatViz.client;
@@ -20,6 +21,17 @@ function detachCloudProject() {
   Object.assign(cloudState,{id:null,name:null,revision:null,signature:null,conflict:false});
   mediaLocations=new WeakMap();
   cloudStatus('Save to cloud to keep editing anywhere.');
+}
+function cancelLegacyCloudRestore() {
+  if(!pendingLegacyCloudProject)return;
+  pendingLegacyCloudProject=null;
+  cloudStatus(cloudState.id?'Editing '+cloudState.name:'Save to cloud to keep editing anywhere.');
+}
+function completeLegacyCloudRestore() {
+  if(!pendingLegacyCloudProject)return;
+  Object.assign(cloudState,pendingLegacyCloudProject,{signature:null,conflict:false});
+  pendingLegacyCloudProject=null;
+  cloudStatus('Media restored · save to cloud to keep all originals.');
 }
 function fileId(file) {
   if(!fileIdentities.has(file))fileIdentities.set(file,crypto.randomUUID());
@@ -67,7 +79,7 @@ async function removeCloudPaths(paths) {
   }
 }
 async function saveProjectToCloud({automatic=false,saveAs=false}={}) {
-  if(cloudState.busy||automatic&&(!cloudState.id||cloudState.conflict||isPlaying||isRecording||document.hidden))return;
+  if(cloudState.busy||pendingLegacyCloudProject||automatic&&(!cloudState.id||cloudState.conflict||isPlaying||isRecording||document.hidden))return;
   if(!user.id){toast('Please sign in before saving.');return;}
   let snapshot;
   try{snapshot=cloudSnapshot();}catch(error){if(!automatic)toast(error.message);return;}
@@ -154,6 +166,14 @@ async function loadCloudProject(id) {
   try{
     const row=await readCloudProject(id),data=row.project_data;
     if(data.appName!=='BeatViz'||!Array.isArray(data.audioTracks)||!Array.isArray(data.images)||!Array.isArray(data.videos))throw new Error('This project has an unsupported format.');
+    if(data.legacyReattach){
+      pendingLegacyCloudProject={id:row.id,name:row.name,revision:row.revision};
+      pendingProjectData=data;
+      openReattachFlow(data);
+      document.getElementById('cloudProjectsModal').classList.remove('show');
+      cloudStatus('Reattach the original media to restore this project.');
+      return;
+    }
     const fetched=new Map(),files=mediaEntries(data);
     let done=0;
     await workBatches(files,async entry=>{
@@ -196,7 +216,7 @@ async function duplicateCloudProject(row) {
   cloudBusy(true);cloudListMessage('Copying project and media…');
   try {
     const source=await readCloudProject(row.id),data=source.project_data,id=crypto.randomUUID();
-    await workBatches(mediaEntries(data),async entry=>{
+    if(!data.legacyReattach)await workBatches(mediaEntries(data),async entry=>{
       const from=checkedPath(entry.path,user.id,row.id),to=user.id+'/'+id+'/'+crypto.randomUUID()+'-'+bvProjectSafeName(entry.name).slice(0,100);
       const {error}=await cloudClient.storage.from(cloudBucket).copy(from,to);
       if(error)throw error;

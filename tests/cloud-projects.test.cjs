@@ -30,7 +30,7 @@ test('cloud project saves original assets, updates without re-uploading, reopens
   list:async p=>({data:[...blobs.keys()].filter(k=>k.startsWith(p+'/')).map(k=>({name:k.split('/').at(-1)})),error:null})
  })}};
  const context=vm.createContext({BeatViz:{client},document,window:{addEventListener(){}},crypto:globalThis.crypto,File,Blob,console,user:{id:'test-user'},isPlaying:false,isRecording:false,
-  setInterval:()=>0,prompt:()=>'Studio project',confirm:()=>true,toast:()=>{},
+  pendingProjectData:null,openReattachFlow:data=>{context.reattachment=data;},setInterval:()=>0,prompt:()=>'Studio project',confirm:()=>true,toast:()=>{},
   lyrics:[],textLayers:[],videoLayers:[],audioTracks:[],chars:[{file:new File(['image bytes'],'frame.png',{type:'image/png'})}],
   bvProjectSafeName:s=>s.replace(/[^a-zA-Z0-9._-]/g,'_')});
  context.bvProjectBaseState=()=>({formatVersion:2,appName:'BeatViz',settings:{aspectRatio:'16:9',exportQuality:'hd'},lyrics:structuredClone(context.lyrics),audioTracks:[],videos:[],images:[]});
@@ -62,4 +62,29 @@ test('cloud project saves original assets, updates without re-uploading, reopens
  await exec('saveProjectToCloud()');
  assert.equal(exec('cloudState.conflict'),true);
  assert.equal(rows.get(first.id).revision,99);
+ // Legacy project metadata must open the reattachment dialog without downloading missing objects.
+ const legacy={id:'legacy-id',user_id:'test-user',name:'Legacy project',revision:1,project_data:{appName:'BeatViz',formatVersion:1,legacyReattach:true,settings:{aspectRatio:'16:9',exportQuality:'hd'},audioTracks:[],videos:[],images:[{fingerprint:{name:'original.png',size:11}}],lyrics:[]}};
+ rows.set(legacy.id,legacy);
+ await exec('loadCloudProject("legacy-id")');
+ assert.equal(context.reattachment.legacyReattach,true);
+ assert.equal(exec('pendingLegacyCloudProject.id'),'legacy-id');
+ await exec('saveProjectToCloud({automatic:true})');
+ assert.equal(rows.get(legacy.id).revision,1);
+ exec('cancelLegacyCloudRestore()');
+ assert.equal(exec('pendingLegacyCloudProject'),null);
+ context.legacy=legacy;
+ await exec('duplicateCloudProject(legacy)');
+ assert.equal(rows.size,3);
+ assert.equal(blobs.size,1);
+ await exec('loadCloudProject("legacy-id")');
+ // Simulate successful reattachment by the editor, then upgrade the original record.
+ exec('detachCloudProject()');
+ context.chars=[{file:new File(['image bytes'],'original.png',{type:'image/png'})}];
+ exec('completeLegacyCloudRestore()');
+ assert.equal(exec('cloudState.id'),'legacy-id');
+ await exec('saveProjectToCloud()');
+ assert.equal(rows.get(legacy.id).revision,2);
+ assert.equal(rows.get(legacy.id).project_data.formatVersion,3);
+ assert.equal(rows.get(legacy.id).project_data.legacyReattach,undefined);
+ assert.match(rows.get(legacy.id).project_data.images[0].path,/^test-user\/legacy-id\//);
 });
